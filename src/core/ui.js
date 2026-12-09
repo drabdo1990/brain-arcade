@@ -51,6 +51,7 @@ export function renderChrome(){
   $('#toProg').textContent=t('home.progressBtn');
   const disc=$('#disclaimer');if(disc)disc.textContent=t('home.disclaimer');
   $('#reset').innerHTML=`${icon('reset')}<span>${t('home.reset')}</span>`;
+  const priv=$('#privacy');if(priv)priv.textContent=t('home.privacy');
   $('#quit').innerHTML=icon('close');
   $('#quit').setAttribute('aria-label',t('aria.quit'));
   const scLbl=$('.hs small');if(scLbl)scLbl.textContent=t('hud.score');
