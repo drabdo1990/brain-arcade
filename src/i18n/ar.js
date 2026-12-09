@@ -8,6 +8,7 @@ export default {
   'home.reset': 'إعادة ضبط التقدّم',
   'home.resetConfirm': 'اضغط مجدداً لمسح كل التقدّم',
   'home.resetDone': 'تم مسح التقدّم',
+  'home.privacy': 'سياسة الخصوصية',
   'home.level': 'مستوى {n}',
   'home.best': 'الأفضل {n}',
 

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1226">
+<title>Privacy Policy — Brain Arcade</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/rtl.css">
+</head>
+<body>
+<main class="screen on doc-screen">
+  <header class="zh">
+    <a id="dback" class="ibtn" href="index.html" aria-label="Back to Brain Arcade">
+      <svg class="ico-svg flip-rtl" aria-hidden="true" focusable="false"><use href="assets/icons.svg#back"></use></svg>
+    </a>
+    <div class="ztx">
+      <h1 id="dtitle">Privacy Policy</h1>
+      <small id="dsub">Brain Arcade</small>
+    </div>
+    <div class="seg lang doc-lang" role="group" aria-label="Language">
+      <button type="button" data-l="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-l="ar" lang="ar" aria-pressed="false">العربية</button>
+    </div>
+  </header>
+
+  <article id="doc-en" class="doc" lang="en" dir="ltr">
+    <p class="doc-meta">Last updated: December 9, 2026</p>
+    <section class="doc-card">
+      <h2>1. No Personal Data Collected</h2>
+      <ul>
+        <li><strong>No accounts or logins:</strong> No name, email, age, or personal details are requested.</li>
+        <li><strong>No tracking or ads:</strong> Zero analytics, zero advertising SDKs, zero cookies, and zero third-party trackers.</li>
+        <li><strong>No server uploads:</strong> Scores, levels, and settings never leave your device.</li>
+      </ul>
+    </section>
+    <section class="doc-card">
+      <h2>2. Local Device Storage</h2>
+      <p>To keep your progress between visits, Brain Arcade saves game levels, best scores, play counts, recent session history (up to 300 plays), and your sound/theme/language preferences in your browser's <code>localStorage</code> under <code>brainarcade.v1</code>.</p>
+      <p>You can erase all saved data anytime using <strong>Reset progress</strong> on the home screen or by clearing site data in your browser.</p>
+    </section>
+    <section class="doc-card">
+      <h2>3. Children's Privacy</h2>
+      <p>Brain Arcade is built for ages 8–15 and collects no personal information from children or anyone else.</p>
+    </section>
+    <section class="doc-card">
+      <h2>4. Hosting &amp; Contact</h2>
+      <p>Hosted as static files on GitHub Pages (standard HTTP server logs are handled by GitHub under its Privacy Statement; Brain Arcade has no access to them).</p>
+      <p>Not a medical or diagnostic tool. Open source under the MIT License (<a href="https://github.com/drabdo1990/brain-arcade">GitHub</a>). Questions? Email <a href="mailto:drabdo2020@gmail.com">drabdo2020@gmail.com</a>.</p>
+    </section>
+  </article>
+
+  <article id="doc-ar" class="doc" lang="ar" dir="rtl" hidden>
+    <p class="doc-meta">آخر تحديث: 9 ديسمبر 2026</p>
+    <section class="doc-card">
+      <h2>1. لا نجمع أي بيانات شخصية</h2>
+      <ul>
+        <li><strong>بدون حسابات أو تسجيل دخول:</strong> لا نطلب اسماً أو بريداً إلكترونياً أو عمراً أو أي معلومات تعريفية.</li>
+        <li><strong>بدون تتبّع أو إعلانات:</strong> لا توجد أدوات تحليلات ولا إعلانات ولا ملفات ارتباط (Cookies) ولا متعقّبات خارجية.</li>
+        <li><strong>بدون رفع للخوادم:</strong> تبقى النتائج والمستويات والإعدادات على جهازك فقط.</li>
+      </ul>
+    </section>
+    <section class="doc-card">
+      <h2>2. التخزين المحلي على الجهاز</h2>
+      <p>لحفظ تقدّمك بين الزيارات، يحفظ التطبيق مستويات الألعاب وأفضل النتائج وعدد مرات اللعب وسجل الجولات الأخيرة (حتى 300 جولة) وتفضيلات الصوت والمظهر واللغة في مساحة التخزين المحلية بالمتصفح (<code>localStorage</code>) تحت المفتاح <code>brainarcade.v1</code>.</p>
+      <p>يمكنك مسح جميع البيانات المحفوظة في أي وقت بالضغط على <strong>إعادة ضبط التقدّم</strong> في الشاشة الرئيسية أو بمسح بيانات الموقع من إعدادات المتصفح.</p>
+    </section>
+    <section class="doc-card">
+      <h2>3. خصوصية الأطفال</h2>
+      <p>صُمّم التطبيق للأعمار 8–15 سنة، ولا يجمع أو يشارك أي معلومات شخصية من الأطفال أو من أي مستخدم آخر.</p>
+    </section>
+    <section class="doc-card">
+      <h2>4. الاستضافة والتواصل</h2>
+      <p>التطبيق مستضاف كملفات ثابتة على GitHub Pages (تعالج GitHub سجلات الخادم القياسية وفق سياسة خصوصيتها، ولا يصل التطبيق إليها).</p>
+      <p>التطبيق للتدريب الممتع وليس أداة طبية أو تشخيصية. مفتوح المصدر برخصة MIT (<a href="https://github.com/drabdo1990/brain-arcade">GitHub</a>). للاستفسار: <a href="mailto:drabdo2020@gmail.com">drabdo2020@gmail.com</a>.</p>
+    </section>
+  </article>
+</main>
+<script>
+(function(){
+  var KEY='brainarcade.v1',s={};
+  try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  var th=s.theme||'system',light=th==='light'||(th!=='dark'&&!!mq&&mq.matches);
+  document.documentElement.dataset.mode=light?'light':'dark';
+  var m=document.querySelector('meta[name=theme-color]');
+  if(m){var bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(bg)m.content=bg}
+  var nav=(navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en';
+  var lang=s.lang==='ar'||s.lang==='en'?s.lang:nav;
+  function set(l){
+    var ar=l==='ar';
+    document.documentElement.lang=l;
+    document.documentElement.dir=ar?'rtl':'ltr';
+    document.title=ar?'سياسة الخصوصية — ألعاب العقل':'Privacy Policy — Brain Arcade';
+    document.getElementById('dtitle').textContent=ar?'سياسة الخصوصية':'Privacy Policy';
+    document.getElementById('dsub').textContent=ar?'ألعاب العقل':'Brain Arcade';
+    document.getElementById('dback').setAttribute('aria-label',ar?'العودة إلى ألعاب العقل':'Back to Brain Arcade');
+    document.getElementById('doc-en').hidden=ar;
+    document.getElementById('doc-ar').hidden=!ar;
+    document.querySelectorAll('.doc-lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.l===l))});
+  }
+  document.querySelector('.doc-lang').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;set(b.dataset.l);
+  });
+  set(lang);
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ export default {
   'home.reset': 'Reset progress',
   'home.resetConfirm': 'Tap again to erase all progress',
   'home.resetDone': 'Progress reset',
+  'home.privacy': 'Privacy policy',
   'home.level': 'Lv {n}',
   'home.best': 'Best {n}',
 
