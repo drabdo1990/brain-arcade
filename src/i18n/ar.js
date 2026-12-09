@@ -146,5 +146,23 @@ export default {
   'lights.say': '💡 أطفئ كل الأضواء. الضغط على ضوء يقلبه مع جيرانه.',
   'lights.lightAria': 'ضوء {n}',
   'lights.win': '🌙 انطفأت كلها! تخطيط رائع!',
-  'lights.outOfTaps': '🔋 نفدت الضغطات!'
+  'lights.outOfTaps': '🔋 نفدت الضغطات!',
+
+  'zone.memory.name': 'جزيرة الذاكرة',
+  'zone.memory.blurb': 'أنماط وصدى وتفكير مكاني',
+  'zone.focus.name': 'غابة التركيز',
+  'zone.focus.blurb': 'عيون سريعة وانتباه ثابت',
+  'zone.logic.name': 'جبل المنطق',
+  'zone.logic.blurb': 'حساب وقواعد وتخطيط ذكي',
+  'zone.words.name': 'غابة الكلمات',
+  'zone.words.blurb': 'ألغاز الكلمات ولعب اللغة',
+  'zone.speed.name': 'مضمار السرعة',
+  'zone.speed.blurb': 'ردود فعل سريعة وتوقيت دقيق',
+  'zone.stats': 'مستوى {lv} · لُعبت {played}/{total}',
+  'zone.new': 'لم تُلعب بعد',
+  'zone.soon': 'قريباً',
+  'zone.soonBody': 'ألعاب جديدة لمنطقة {name} في الطريق. جرّب منطقة أخرى الآن!',
+  'zone.ok': 'حسناً',
+  'aria.map': 'خريطة عالم الألعاب',
+  'aria.backToMap': 'العودة إلى الخريطة'
 };
