@@ -2,7 +2,7 @@ import {clamp,sleep} from '../kit/util.js';
 import {startTimer,stopTimer} from '../kit/timer.js';
 import {save,persist} from './store.js';
 import {beep,sfx,vib} from './audio.js';
-import {$,go,showModal,hideModal,confetti,say,renderHome} from './ui.js';
+import {$,go,showModal,hideModal,confetti,say,renderHome,levelPicker,bindLevel} from './ui.js';
 import {GAMES} from '../games/registry.js';
 import {t,getLang} from '../i18n/index.js';
 
@@ -50,7 +50,8 @@ function makeCtx(){
 export function launch(id){
   const g=GAMES.find(x=>x.id===id);
   if(!save.seen[id]){
-    showModal(`<div class="ico">${g.icon}</div><h2>${t(g.name)}</h2><p>${t(g.how)}</p><p>${t('modal.livesRule')}</p><button class="btn" id="go">${t('modal.start')}</button>`);
+    showModal(`<div class="ico">${g.icon}</div><h2>${t(g.name)}</h2><p>${t(g.how)}</p><p class="lvt">${t('level.pick')}</p>${levelPicker(id)}<p>${t('modal.livesRule')}</p><button class="btn" id="go">${t('modal.start')}</button>`);
+    bindLevel($('#mc'),id);
     $('#go').onclick=()=>{save.seen[id]=true;persist();hideModal();startRun(g)};
   }else startRun(g);
 }

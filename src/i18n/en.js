@@ -11,9 +11,9 @@ export default {
   'home.level': 'Lv {n}',
   'home.best': 'Best {n}',
 
-  'theme.light': '☀️ Light',
-  'theme.dark': '🌙 Dark',
-  'theme.system': '💻 System',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+  'theme.system': 'System',
   'lang.en': 'English',
   'lang.ar': 'العربية',
 
@@ -58,8 +58,8 @@ export default {
   'level.close': 'Done',
 
   'prog.title': 'Progress',
-  'prog.copy': '📋 Copy summary',
-  'prog.copied': '✅ Copied',
+  'prog.copy': 'Copy summary',
+  'prog.copied': 'Copied',
   'prog.empty': '🎮<br>No games played yet.<br>Play a few rounds and progress will appear here.',
   'prog.sec': '{n} s',
   'prog.min': '{n} min',

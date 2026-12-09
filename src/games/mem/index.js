@@ -1,4 +1,4 @@
-import {rnd} from '../../kit/util.js';
+import {rnd,markBtn} from '../../kit/util.js';
 /* Game 1: Memory Echo (working memory) */
 async function start(ctx){
   const {alive,wait:w,stage,beep,t:tr}=ctx,MAXR=15;let round=0;
@@ -21,7 +21,7 @@ async function start(ctx){
       else{grid.onclick=null;r({ok:false,i})}}});
     if(!alive())return;
     if(res.ok){ctx.good(len);ctx.say(tr('mem.perfect'),'ok');if(!await w(800))return}
-    else{tiles[res.i].classList.add('wrong');tiles[exp[idx]].classList.add('hint');ctx.say(tr('mem.wrong'),'bad');if(ctx.bad())return;if(!await w(1300))return}
+    else{tiles[res.i].classList.add('wrong');markBtn(tiles[res.i],false);tiles[exp[idx]].classList.add('hint');markBtn(tiles[exp[idx]],true);ctx.say(tr('mem.wrong'),'bad');if(ctx.bad())return;if(!await w(1300))return}
   }
   if(alive())ctx.finish();
 }

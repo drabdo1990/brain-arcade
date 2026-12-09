@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f1226">
 <title>Brain Arcade</title>
 <meta name="claude:search" content="Brain Arcade is a colourful arcade-style game for kids aged 8 to 15 with eight quick mini-games that practise memory, attention, visual search, spatial reasoning, mental maths, planning and pattern reasoning. Players repeat tile sequences, tap colours, spot the odd one out, match rotated shapes, race through sums, switch off lights and catch falling stars; difficulty adapts automatically as they play. Dark neon look with big touch buttons for phones. Similar to Simon, Stroop and brain-training games.">
+<link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/games.css">
 <link rel="stylesheet" href="styles/rtl.css">
@@ -13,28 +14,28 @@
 <body>
 
 <main id="home" class="screen on">
-<header class="hh"><div class="lg"><span class="logo">🧠</span><div><h1>Brain<span>Arcade</span></h1><p>Quick games that stretch your thinking</p></div></div><button id="snd" aria-label="Toggle sound">🔊</button></header>
+<header class="hh"><div class="lg"><span class="logo">🧠</span><div><h1>Brain<span>Arcade</span></h1><p>Quick games that stretch your thinking</p></div></div><button id="snd" aria-label="Toggle sound"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sound-on"></use></svg></button></header>
 <div class="controls">
-  <div class="seg theme" role="group" aria-label="Colour theme"><button data-t="light">☀️ Light</button><button data-t="dark">🌙 Dark</button><button data-t="system">💻 System</button></div>
-  <div class="seg lang" role="group" aria-label="Language"><button data-l="en" lang="en">English</button><button data-l="ar" lang="ar">العربية</button></div>
+  <div class="seg theme" role="group" aria-label="Colour theme"><button data-t="light"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sun"></use></svg><span>Light</span></button><button data-t="dark"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#moon"></use></svg><span>Dark</span></button><button data-t="system"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#monitor"></use></svg><span>System</span></button></div>
+  <div class="seg lang" role="group" aria-label="Language"><span class="lang-ico" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#globe"></use></svg></span><button data-l="en" lang="en">English</button><button data-l="ar" lang="ar">العربية</button></div>
 </div>
 <div id="cards"></div>
-<footer class="hf"><button id="toProg" class="pbtn">📊 Parent &amp; teacher progress</button><span id="disclaimer">Fun practice games for ages 8–15. Difficulty adjusts to you automatically. Not a medical or diagnostic test.</span><br><button id="reset">Reset progress</button></footer>
+<footer class="hf"><button id="toProg" class="pbtn">📊 Parent &amp; teacher progress</button><span id="disclaimer">Fun practice games for ages 8–15. Difficulty adjusts to you automatically. Not a medical or diagnostic test.</span><br><button id="reset"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#reset"></use></svg><span>Reset progress</span></button></footer>
 </main>
 
 <section id="play" class="screen">
-<div class="hud"><button id="quit" aria-label="Quit to menu">✕</button><div class="hs"><b id="sc">0</b><small>score</small></div><div id="mid"></div><div id="lives" aria-label="Lives"></div></div>
+<div class="hud"><button id="quit" aria-label="Quit to menu"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#close"></use></svg></button><div class="hs"><b id="sc">0</b><small>score</small></div><div id="mid"></div><div id="lives" aria-label="Lives"></div></div>
 <div id="banner" aria-live="polite"></div>
 <div id="timer"><i></i></div>
 <div id="stage"></div>
 </section>
 
 <section id="prog" class="screen">
-<div class="ph"><button id="pback" aria-label="Back to menu">←</button><h2>Progress</h2><button id="pcopy">📋 Copy summary</button></div>
+<div class="ph"><button id="pback" aria-label="Back to menu"><svg class="ico-svg flip-rtl" aria-hidden="true" focusable="false"><use href="assets/icons.svg#back"></use></svg></button><h2>Progress</h2><button id="pcopy"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#copy"></use></svg><span>Copy summary</span></button></div>
 <div id="pbody"></div>
 </section>
 
-<div id="modal"><div class="card" id="mc"></div></div>
+<div id="modal"><div class="card" id="mc" role="dialog" aria-modal="true"></div></div>
 
 <script type="module" src="src/main.js"></script>
 </body>

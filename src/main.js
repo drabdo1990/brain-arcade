@@ -1,9 +1,10 @@
 import {save,persist,resetSave} from './core/store.js';
 import {ac,beep} from './core/audio.js';
-import {$,go,renderHome,renderChrome,applyTheme} from './core/ui.js';
+import {$,go,renderHome,renderChrome,applyTheme,openLevel} from './core/ui.js';
 import {launch,quitRun,hud,R} from './core/run.js';
 import {renderProg,copySummary} from './core/progress.js';
 import {t,setLang,getLang,applyLang,onLangChange} from './i18n/index.js';
+import {icon} from './kit/util.js';
 import {GAMES} from './games/registry.js';
 import {GEN,TYPES} from './games/pattern/generator.js';
 import {genMath} from './games/math/generator.js';
@@ -11,7 +12,7 @@ import {mirrorPuzzle,rotN,mir,pkey} from './games/mirror/generator.js';
 import {lightsPuzzle,lightsToggle} from './games/lights/generator.js';
 
 /* wiring */
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)launch(b.dataset.id)});
+$('#cards').addEventListener('click',e=>{const l=e.target.closest('.lvl');if(l){openLevel(l.dataset.lvl,l);return}const b=e.target.closest('[data-id]');if(b)launch(b.dataset.id)});
 $('.seg.theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.theme=b.dataset.t;persist();applyTheme()});
 $('.seg.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.l)});
 $('#toProg').onclick=()=>{renderProg();go('prog')};
@@ -25,8 +26,8 @@ document.addEventListener('click',()=>{try{if(save.sound)ac()}catch(e){}},{once:
 let rt=0;
 $('#reset').onclick=e=>{
   const b=e.currentTarget;
-  if(rt){clearTimeout(rt);rt=0;resetSave();persist();renderHome();applyTheme();b.textContent=t('home.resetDone')}
-  else{b.textContent=t('home.resetConfirm');rt=setTimeout(()=>{rt=0;b.textContent=t('home.reset')},3000)}
+  if(rt){clearTimeout(rt);rt=0;resetSave();persist();renderHome();applyTheme();b.innerHTML=`${icon('reset')}<span>${t('home.resetDone')}</span>`}
+  else{b.innerHTML=`${icon('reset')}<span>${t('home.resetConfirm')}</span>`;rt=setTimeout(()=>{rt=0;b.innerHTML=`${icon('reset')}<span>${t('home.reset')}</span>`},3000)}
 };
 onLangChange(()=>{
   clearTimeout(rt);rt=0;

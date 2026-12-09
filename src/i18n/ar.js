@@ -11,9 +11,9 @@ export default {
   'home.level': 'مستوى {n}',
   'home.best': 'الأفضل {n}',
 
-  'theme.light': '☀️ فاتح',
-  'theme.dark': '🌙 داكن',
-  'theme.system': '💻 النظام',
+  'theme.light': 'فاتح',
+  'theme.dark': 'داكن',
+  'theme.system': 'النظام',
   'lang.en': 'English',
   'lang.ar': 'العربية',
 
@@ -58,8 +58,8 @@ export default {
   'level.close': 'تم',
 
   'prog.title': 'التقدّم',
-  'prog.copy': '📋 نسخ الملخص',
-  'prog.copied': '✅ تم النسخ',
+  'prog.copy': 'نسخ الملخص',
+  'prog.copied': 'تم النسخ',
   'prog.empty': '🎮<br>لم تُلعب أي لعبة بعد.<br>العب بضع جولات وسيظهر تقدّمك هنا.',
   'prog.sec': '{n} ث',
   'prog.min': '{n} د',

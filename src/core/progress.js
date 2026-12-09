@@ -1,5 +1,6 @@
 import {save} from './store.js';
 import {$} from './ui.js';
+import {icon} from '../kit/util.js';
 import {GAMES} from '../games/registry.js';
 import {t,getLang} from '../i18n/index.js';
 
@@ -36,7 +37,7 @@ export function renderProg(){
   const bars=st.days.map((d,i)=>`<div class="bc${i===6?' t':''}"><small>${d.sec?t('prog.minShort',{n:Math.max(1,Math.round(d.sec/60))}):''}</small><i class="${d.sec?'':'z'}" style="height:${d.sec?Math.max(6,Math.round(d.sec/maxSec*72)):4}px"></i><small>${new Date(d.t).toLocaleDateString(loc(),{weekday:'short'})}</small></div>`).join('');
   const cards=st.games.map(x=>{
     if(!x.runs)return `<div class="pg" style="--c:${x.g.color}"><div class="top"><span class="ic">${x.g.icon}</span><div><b>${t(x.g.name)}</b><small>${t(x.g.trains)}</small></div><span class="nt">${t('prog.notPlayed')}</span></div></div>`;
-    const tr=x.trend===null?'':x.trend>=.5?`<span class="tr" style="color:var(--ok)">${t('prog.rising')}</span>`:x.trend<=-.5?`<span class="tr" style="color:var(--warn)">${t('prog.eased')}</span>`:`<span class="tr" style="color:var(--mute)">${t('prog.steady')}</span>`;
+    const tr=x.trend===null?'':x.trend>=.5?`<span class="tr" style="color:var(--success)">${t('prog.rising')}</span>`:x.trend<=-.5?`<span class="tr" style="color:var(--warn)">${t('prog.eased')}</span>`:`<span class="tr" style="color:var(--muted)">${t('prog.steady')}</span>`;
     return `<div class="pg" style="--c:${x.g.color}"><div class="top"><span class="ic">${x.g.icon}</span><div><b>${t(x.g.name)}</b><small>${t(x.g.trains)}</small></div><span class="lv2">${t('prog.level',{n:x.level})}</span></div>
       <div class="meter"><i style="width:${(x.sk-1)/13*100}%"></i></div>
       <div class="st2"><span><b>${x.runs}</b>${t('prog.plays')}</span><span><b>${x.best}</b>${t('prog.bestScore')}</span><span><b>${x.acc===null?'—':x.acc+'%'}</b>${t('prog.accuracyStar')}</span></div>
@@ -55,7 +56,7 @@ export function summaryText(){
   return lines.join('\n');
 }
 export function copySummary(){
-  const txt=summaryText(),btn=$('#pcopy'),show=()=>{const el=$('#sum');if(el){el.textContent=txt;el.style.display='block'}btn.textContent=t('prog.copy')};
-  const ok=()=>{btn.textContent=t('prog.copied');setTimeout(()=>{btn.textContent=t('prog.copy')},1800)};
+  const txt=summaryText(),btn=$('#pcopy'),show=()=>{const el=$('#sum');if(el){el.textContent=txt;el.style.display='block'}btn.innerHTML=`${icon('copy')}<span>${t('prog.copy')}</span>`};
+  const ok=()=>{btn.innerHTML=`${icon('check')}<span>${t('prog.copied')}</span>`;setTimeout(()=>{btn.innerHTML=`${icon('copy')}<span>${t('prog.copy')}</span>`},1800)};
   try{navigator.clipboard.writeText(txt).then(ok,show)}catch(e){show()}
 }
