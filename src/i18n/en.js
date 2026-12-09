@@ -146,5 +146,23 @@ export default {
   'lights.say': '💡 Turn every light OFF. Tapping a light flips it and its neighbours.',
   'lights.lightAria': 'Light {n}',
   'lights.win': '🌙 All dark! Great planning!',
-  'lights.outOfTaps': '🔋 Out of taps!'
+  'lights.outOfTaps': '🔋 Out of taps!',
+
+  'zone.memory.name': 'Memory Isle',
+  'zone.memory.blurb': 'Patterns, echoes & spatial flips',
+  'zone.focus.name': 'Focus Forest',
+  'zone.focus.blurb': 'Quick eyes & steady attention',
+  'zone.logic.name': 'Logic Mountain',
+  'zone.logic.blurb': 'Sums, rules & clever planning',
+  'zone.words.name': 'Word Woods',
+  'zone.words.blurb': 'Word puzzles & language play',
+  'zone.speed.name': 'Speed Track',
+  'zone.speed.blurb': 'Lightning reflexes & timing',
+  'zone.stats': 'Lv {lv} · {played}/{total} played',
+  'zone.new': 'Not played yet',
+  'zone.soon': 'Coming soon',
+  'zone.soonBody': 'New games for {name} are on the way. Try another zone for now!',
+  'zone.ok': 'OK',
+  'aria.map': 'Game world map',
+  'aria.backToMap': 'Back to map'
 };

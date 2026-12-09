@@ -19,9 +19,14 @@
   <div class="seg theme" role="group" aria-label="Colour theme"><button data-t="light"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sun"></use></svg><span>Light</span></button><button data-t="dark"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#moon"></use></svg><span>Dark</span></button><button data-t="system"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#monitor"></use></svg><span>System</span></button></div>
   <div class="seg lang" role="group" aria-label="Language"><span class="lang-ico" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#globe"></use></svg></span><button data-l="en" lang="en">English</button><button data-l="ar" lang="ar">العربية</button></div>
 </div>
-<div id="cards"></div>
+<nav id="map" aria-label="Game world map"></nav>
 <footer class="hf"><button id="toProg" class="pbtn">📊 Parent &amp; teacher progress</button><span id="disclaimer">Fun practice games for ages 8–15. Difficulty adjusts to you automatically. Not a medical or diagnostic test.</span><br><button id="reset"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#reset"></use></svg><span>Reset progress</span></button></footer>
 </main>
+
+<section id="zone" class="screen">
+<div class="zh"><button id="zback" aria-label="Back to map"><svg class="ico-svg flip-rtl" aria-hidden="true" focusable="false"><use href="assets/icons.svg#back"></use></svg></button><span class="zic" id="zicon" aria-hidden="true"></span><div class="ztx"><h2 id="ztitle"></h2><small id="zstats"></small></div></div>
+<div id="cards"></div>
+</section>
 
 <section id="play" class="screen">
 <div class="hud"><button id="quit" aria-label="Quit to menu"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="assets/icons.svg#close"></use></svg></button><div class="hs"><b id="sc">0</b><small>score</small></div><div id="mid"></div><div id="lives" aria-label="Lives"></div></div>

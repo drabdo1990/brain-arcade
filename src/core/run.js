@@ -2,7 +2,7 @@ import {clamp,sleep} from '../kit/util.js';
 import {startTimer,stopTimer} from '../kit/timer.js';
 import {save,persist} from './store.js';
 import {beep,sfx,vib} from './audio.js';
-import {$,go,showModal,hideModal,confetti,say,renderHome,levelPicker,bindLevel} from './ui.js';
+import {$,go,showModal,hideModal,confetti,say,backToMenu,levelPicker,bindLevel} from './ui.js';
 import {GAMES} from '../games/registry.js';
 import {t,getLang} from '../i18n/index.js';
 
@@ -62,9 +62,13 @@ function startRun(g){
   say('');hud();
   g.start(makeCtx()).catch(e=>{console.error(e)});
 }
-export function quitRun(){
+export function abortRun(){
   if(R){if(R.active)save.skill[R.g.id]=R.startSkill;R.active=false;stopTimer();cancelAnimationFrame(R.raf)}
-  R=null;hideModal();$('#stage').innerHTML='';renderHome();go('home');
+  R=null;hideModal();$('#stage').innerHTML='';
+}
+export function quitRun(){
+  const id=R?R.g.id:null;
+  abortRun();backToMenu(id);
 }
 function showResults(nb){
   if(!R)return;
@@ -78,5 +82,5 @@ function showResults(nb){
   <button class="btn" id="again">${t('results.playAgain')}</button><button class="btn alt" id="menu">${t('results.menu')}</button>`);
   const g=R.g;
   $('#again').onclick=()=>startRun(g);
-  $('#menu').onclick=()=>{hideModal();renderHome();go('home')};
+  $('#menu').onclick=()=>{hideModal();backToMenu(g.id)};
 }
