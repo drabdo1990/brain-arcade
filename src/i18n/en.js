@@ -165,5 +165,7 @@ export default {
   'zone.soonBody': 'New games for {name} are on the way. Try another zone for now!',
   'zone.ok': 'OK',
   'aria.map': 'Game world map',
-  'aria.backToMap': 'Back to map'
+  'aria.backToMap': 'Back to map',
+  'gat.next': 'Next',
+  'gat.seeResults': 'See results'
 };

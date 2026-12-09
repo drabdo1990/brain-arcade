@@ -44,6 +44,9 @@
 .mark .ico-svg{width:15px;height:15px}
 .mark-ok{background:var(--success);color:var(--on-status)}
 .mark-bad{background:var(--danger);color:var(--on-status)}
+.tip-box{display:flex;flex-direction:column;gap:var(--space-2);background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--warn);border-radius:var(--radius-md);padding:var(--space-3);box-shadow:var(--elev-2);animation:rise var(--dur-med) var(--ease-in) both}
+.tip-txt{margin:0;color:var(--on-surface);font-size:14px;line-height:1.45;font-weight:700}
+.tip-next{margin-block-start:0;min-height:44px;padding:var(--space-2) var(--space-4);font-size:16px}
 
 /* short landscape viewports: keep every game board inside the screen */
 @media (max-height:480px){#stage{gap:var(--space-2);padding-block-end:0}.opts,.opts4{padding-block-end:0}.ob,.ob2{height:clamp(56px,13dvh,100px)}#banner{min-height:28px;font-size:16px;margin-block-end:var(--space-1)}}

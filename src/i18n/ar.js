@@ -165,5 +165,7 @@ export default {
   'zone.soonBody': 'ألعاب جديدة لمنطقة {name} في الطريق. جرّب منطقة أخرى الآن!',
   'zone.ok': 'حسناً',
   'aria.map': 'خريطة عالم الألعاب',
-  'aria.backToMap': 'العودة إلى الخريطة'
+  'aria.backToMap': 'العودة إلى الخريطة',
+  'gat.next': 'التالي',
+  'gat.seeResults': 'عرض النتيجة'
 };
