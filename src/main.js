@@ -1,8 +1,9 @@
 import {save,persist,resetSave} from './core/store.js';
 import {ac,beep} from './core/audio.js';
-import {$,go,hideModal,renderHome,applyTheme} from './core/ui.js';
-import {launch,quitRun,R} from './core/run.js';
+import {$,go,renderHome,renderChrome,applyTheme} from './core/ui.js';
+import {launch,quitRun,hud,R} from './core/run.js';
 import {renderProg,copySummary} from './core/progress.js';
+import {t,setLang,getLang,applyLang,onLangChange} from './i18n/index.js';
 import {GAMES} from './games/registry.js';
 import {GEN,TYPES} from './games/pattern/generator.js';
 import {genMath} from './games/math/generator.js';
@@ -11,7 +12,8 @@ import {lightsPuzzle,lightsToggle} from './games/lights/generator.js';
 
 /* wiring */
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)launch(b.dataset.id)});
-$('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.theme=b.dataset.t;persist();applyTheme()});
+$('.seg.theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.theme=b.dataset.t;persist();applyTheme()});
+$('.seg.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.l)});
 $('#toProg').onclick=()=>{renderProg();go('prog')};
 $('#pback').onclick=()=>go('home');
 $('#pcopy').onclick=copySummary;
@@ -23,8 +25,15 @@ document.addEventListener('click',()=>{try{if(save.sound)ac()}catch(e){}},{once:
 let rt=0;
 $('#reset').onclick=e=>{
   const b=e.currentTarget;
-  if(rt){clearTimeout(rt);rt=0;resetSave();persist();renderHome();applyTheme();b.textContent='Progress reset'}
-  else{b.textContent='Tap again to erase all progress';rt=setTimeout(()=>{rt=0;b.textContent='Reset progress'},3000)}
+  if(rt){clearTimeout(rt);rt=0;resetSave();persist();renderHome();applyTheme();b.textContent=t('home.resetDone')}
+  else{b.textContent=t('home.resetConfirm');rt=setTimeout(()=>{rt=0;b.textContent=t('home.reset')},3000)}
 };
-renderHome();applyTheme();
-window.__BA={GEN,TYPES,genMath,mirrorPuzzle,lightsPuzzle,lightsToggle,rotN,mir,pkey,get save(){return save},GAMES};
+onLangChange(()=>{
+  clearTimeout(rt);rt=0;
+  renderChrome();
+  renderHome();
+  if($('#prog').classList.contains('on'))renderProg();
+  if(R&&R.active)hud();
+});
+applyLang();renderChrome();renderHome();applyTheme();
+window.__BA={GEN,TYPES,genMath,mirrorPuzzle,lightsPuzzle,lightsToggle,rotN,mir,pkey,get save(){return save},GAMES,t,setLang,getLang};

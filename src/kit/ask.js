@@ -11,17 +11,19 @@ export async function ask(ctx,sel,ans,ms,{yes='',slow,no,hold,holdNo}){
   ctx.say(res<0?slow:no,'bad');if(ctx.bad())return false;await sleep(holdNo);return live();
 }
 
-/* The loop shared by the five question games. generate(sk,st) makes one question (st is per-run scratch state),
-   say(q) -> [text,cssClass?] sets the banner, render(stage,q) draws it, answerIndex(q) is the right button, time(sk,q) the limit in ms. */
-export function questionGame({generate,render,sel,answerIndex,time,msgs,holds,max,label,say}){
+/* The loop shared by the five question games. generate(sk,st,ctx) makes one question (st is per-run scratch state),
+   info(n,max,t) builds the HUD label, say(q,t) -> [text,cssClass?] sets the banner, render(stage,q,ctx) draws it,
+   answerIndex(q) is the right button, time(sk,q) the limit in ms, msgs(t) returns banner strings. */
+export function questionGame({generate,render,sel,answerIndex,time,msgs,holds,max,info,say}){
   return async function start(ctx){
-    const {stage,alive}=ctx,st={};let n=0;
+    const {stage,alive,t}=ctx,st={};let n=0;
     while(alive()&&n<max){
-      n++;ctx.setInfo(`${label} ${n}/${max}`);
-      const sk=ctx.skill(),q=generate(sk,st);
-      ctx.say(...say(q));
-      render(stage,q);
-      if(!await ask(ctx,sel,answerIndex(q),time(sk,q),{...msgs,...holds}))return;
+      n++;ctx.setInfo(info(n,max,t));
+      const sk=ctx.skill(),q=generate(sk,st,ctx);
+      ctx.say(...say(q,t));
+      render(stage,q,ctx);
+      const m=typeof msgs==='function'?msgs(t):msgs;
+      if(!await ask(ctx,sel,answerIndex(q),time(sk,q),{...m,...holds}))return;
     }
     if(alive())ctx.finish();
   };

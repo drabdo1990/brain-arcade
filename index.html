@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,14 +8,18 @@
 <meta name="claude:search" content="Brain Arcade is a colourful arcade-style game for kids aged 8 to 15 with eight quick mini-games that practise memory, attention, visual search, spatial reasoning, mental maths, planning and pattern reasoning. Players repeat tile sequences, tap colours, spot the odd one out, match rotated shapes, race through sums, switch off lights and catch falling stars; difficulty adapts automatically as they play. Dark neon look with big touch buttons for phones. Similar to Simon, Stroop and brain-training games.">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/games.css">
+<link rel="stylesheet" href="styles/rtl.css">
 </head>
 <body>
 
 <main id="home" class="screen on">
 <header class="hh"><div class="lg"><span class="logo">🧠</span><div><h1>Brain<span>Arcade</span></h1><p>Quick games that stretch your thinking</p></div></div><button id="snd" aria-label="Toggle sound">🔊</button></header>
-<div class="seg" role="group" aria-label="Colour theme"><button data-t="light">☀️ Light</button><button data-t="dark">🌙 Dark</button><button data-t="system">💻 System</button></div>
+<div class="controls">
+  <div class="seg theme" role="group" aria-label="Colour theme"><button data-t="light">☀️ Light</button><button data-t="dark">🌙 Dark</button><button data-t="system">💻 System</button></div>
+  <div class="seg lang" role="group" aria-label="Language"><button data-l="en" lang="en">English</button><button data-l="ar" lang="ar">العربية</button></div>
+</div>
 <div id="cards"></div>
-<footer class="hf"><button id="toProg" class="pbtn">📊 Parent &amp; teacher progress</button>Fun practice games for ages 8–15. Difficulty adjusts to you automatically. Not a medical or diagnostic test.<br><button id="reset">Reset progress</button></footer>
+<footer class="hf"><button id="toProg" class="pbtn">📊 Parent &amp; teacher progress</button><span id="disclaimer">Fun practice games for ages 8–15. Difficulty adjusts to you automatically. Not a medical or diagnostic test.</span><br><button id="reset">Reset progress</button></footer>
 </main>
 
 <section id="play" class="screen">

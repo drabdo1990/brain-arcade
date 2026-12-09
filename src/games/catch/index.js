@@ -1,12 +1,12 @@
 import {rnd} from '../../kit/util.js';
 /* Game 4: Star Catcher (sustained attention & impulse control) */
 async function start(ctx){
-  const {alive,stage,R}=ctx;
-  stage.innerHTML='<div class="sky"></div>';
+  const {alive,stage,R,t}=ctx;
+  stage.innerHTML='<div class="sky" dir="ltr"></div>';
   const sky=stage.querySelector('.sky'),items=new Set(),DUR=60;
   let rule='⭐',tLeft=DUR,spawn=.4,ruleT=12,last=performance.now(),shownSec=-1;
   const bar=document.querySelector('#timer i');
-  ctx.say('Catch ⭐ — avoid 💣','');
+  ctx.say(t('catch.sayStart'),'');
   function pop(x,y,txt,c){const d=document.createElement('div');d.className='pop';d.textContent=txt;d.style.cssText=`left:${x}px;top:${y}px;color:${c}`;sky.appendChild(d);setTimeout(()=>d.remove(),700)}
   sky.onpointerdown=e=>{
     const el=e.target.closest('.it');if(!el||!alive())return;const it=el._it;if(!it||it.done)return;
@@ -19,7 +19,7 @@ async function start(ctx){
     const dt=Math.min(.05,(now-last)/1000);last=now;
     const sk=ctx.skill(),H=sky.clientHeight,W=sky.clientWidth;
     tLeft-=dt;spawn-=dt;
-    if(sk>=5){ruleT-=dt;if(ruleT<=0){rule=rule==='⭐'?'💎':'⭐';ruleT=12;ctx.say(`Now catch ${rule}!`,'warn');ctx.sfx('soft')}}else if(rule!=='⭐'){rule='⭐';ctx.say('Catch ⭐ — avoid 💣','')}
+    if(sk>=5){ruleT-=dt;if(ruleT<=0){rule=rule==='⭐'?'💎':'⭐';ruleT=12;ctx.say(t('catch.saySwitch',{item:rule}),'warn');ctx.sfx('soft')}}else if(rule!=='⭐'){rule='⭐';ctx.say(t('catch.sayStart'),'')}
     if(spawn<=0){
       spawn=Math.max(.4,1.1-sk*.07)*(.8+Math.random()*.4);
       const bombP=Math.min(.5,.22+sk*.03);let k;
@@ -31,11 +31,11 @@ async function start(ctx){
       it.y+=it.vy*dt;it.el.style.transform=`translate(${it.x}px,${it.y}px)`;
       if(it.y>H){items.delete(it);it.el.remove();if(it.k===rule&&!it.done)ctx.soft()}
     }
-    const sec=Math.max(0,Math.ceil(tLeft));if(sec!==shownSec){shownSec=sec;ctx.setInfo(`⏱ ${sec}s`)}
+    const sec=Math.max(0,Math.ceil(tLeft));if(sec!==shownSec){shownSec=sec;ctx.setInfo(t('catch.timer',{sec}))}
     bar.style.width=(100*Math.max(0,tLeft)/DUR)+'%';bar.classList.toggle('low',tLeft<10);
     if(tLeft<=0){ctx.finish();return}
     R.raf=requestAnimationFrame(frame);
   }
   R.raf=requestAnimationFrame(frame);
 }
-export default {id:'catch',zone:'focus',name:'Star Catcher',icon:'⭐',color:'#fbbf24',trains:'Focus & impulse control',how:'Tap the falling ⭐ before they land. <b>Never</b> tap the 💣! Watch the top of the screen: the thing to catch can change.',start};
+export default {id:'catch',zone:'focus',name:'game.catch.name',icon:'⭐',color:'#fbbf24',trains:'game.catch.trains',how:'game.catch.how',start};

@@ -1,0 +1,5 @@
+/* RTL overrides for visual rules that CSS logical properties cannot express */
+[dir=rtl] #pback{transform:scaleX(-1)}
+[dir=rtl] h1,[dir=rtl] .hs small,[dir=rtl] #pbody h3,[dir=rtl] .pg .st2,[dir=rtl] .word{letter-spacing:0}
+[dir=rtl] .gc{background:linear-gradient(225deg,color-mix(in srgb,var(--c) 18%,var(--panel)),var(--panel) 72%)}
+[dir=rtl] .pg{background:linear-gradient(225deg,color-mix(in srgb,var(--c) 12%,var(--panel)),var(--panel) 70%)}
