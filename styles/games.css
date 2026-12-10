@@ -44,7 +44,7 @@
 .mark .ico-svg{width:15px;height:15px}
 .mark-ok{background:var(--success);color:var(--on-status)}
 .mark-bad{background:var(--danger);color:var(--on-status)}
-.tip-box{display:flex;flex-direction:column;gap:var(--space-2);background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--warn);border-radius:var(--radius-md);padding:var(--space-3);box-shadow:var(--elev-2);animation:rise var(--dur-med) var(--ease-in) both}
+.tip-box{flex-shrink:0;display:flex;flex-direction:column;gap:var(--space-2);background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--warn);border-radius:var(--radius-md);padding:var(--space-3);box-shadow:var(--elev-2);animation:rise var(--dur-med) var(--ease-in) both}
 .tip-txt{margin:0;color:var(--on-surface);font-size:14px;line-height:1.45;font-weight:700}
 .tip-next{margin-block-start:0;min-height:44px;padding:var(--space-2) var(--space-4);font-size:16px}
 .cmp-given{align-self:center;padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--on-surface);font-size:14px;font-weight:800;text-align:center}
@@ -76,4 +76,4 @@
 .pow-expr sup,.ob2 sup{font-size:.58em;line-height:0}
 
 /* short landscape viewports: keep every game board inside the screen */
-@media (max-height:480px){#stage{gap:var(--space-2);padding-block-end:0}.opts,.opts4{padding-block-end:0}.ob,.ob2{height:clamp(56px,13dvh,100px)}.cmp-box{min-height:76px;padding:var(--space-2)}.cmp-opt{height:auto;min-height:48px}.ratio-card{padding:var(--space-3);gap:var(--space-2)}.ratio-prompt{font-size:clamp(16px,4vw,20px)}.geo-card{padding:var(--space-2);gap:var(--space-1)}.geo-prompt{font-size:clamp(14px,3.6vw,17px)}.geo-svg{max-height:26dvh}.pow-card{padding:var(--space-3);gap:var(--space-2)}.pow-prompt{font-size:clamp(14px,3.6vw,18px)}.pow-expr{font-size:clamp(22px,6vw,34px)}#banner{min-height:28px;font-size:16px;margin-block-end:var(--space-1)}}
+@media (max-height:480px){#stage{gap:var(--space-2);padding-block-end:0}.opts,.opts4{padding-block-end:0}.ob,.ob2{height:clamp(56px,13dvh,100px)}.cmp-box{min-height:76px;padding:var(--space-2)}.cmp-opt{height:auto;min-height:48px}.ratio-card{padding:var(--space-3);gap:var(--space-2)}.ratio-prompt{font-size:clamp(16px,4vw,20px)}.geo-card{padding:var(--space-2);gap:var(--space-1)}.geo-prompt{font-size:clamp(14px,3.6vw,17px)}.geo-svg{max-height:20dvh}.pow-card{padding:var(--space-3);gap:var(--space-2)}.pow-prompt{font-size:clamp(14px,3.6vw,18px)}.pow-expr{font-size:clamp(22px,6vw,34px)}.tip-box{padding:var(--space-2);gap:var(--space-1)}.tip-txt{font-size:13px;line-height:1.35}.tip-next{min-height:44px}#banner{min-height:28px;font-size:16px;margin-block-end:var(--space-1)}}

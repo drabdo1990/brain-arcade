@@ -13,7 +13,7 @@ export default {
       stage.innerHTML=`<div class="pow-card"><p class="pow-prompt">${prompt}</p><div class="pow-expr" dir="ltr">${q.exprHtml}</div></div><div class="opts4" dir="ltr">${q.options.map((o,i)=>`<button class="ob2" data-i="${i}">${o}</button>`).join('')}</div>`;
     },
     answerIndex:q=>q.options.indexOf(q.answer),
-    time:sk=>Math.max(8000,20000-sk*850),
+    time:sk=>Math.max(7000,18000-sk*800),
     msgs:t=>({yes:t('msg.yes'),slow:t('msg.timesUp'),no:t('msg.notQuite')}),
     holds:{hold:550,holdNo:1000},
     tip:(q,t)=>t(q.tipKey,q.tipVars)

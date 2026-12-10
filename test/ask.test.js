@@ -112,3 +112,16 @@ test('questionGame() skips tip when answer is correct',async()=>{
   assert.equal(h.tipChildren.length,0);
   assert.equal(h.getFinished(),1);
 });
+
+test('ask() calls scrollIntoView({block:"nearest"}) on #tipNext when available',async()=>{
+  const h=makeHarness({lives:3});
+  let scrolledArg=null;
+  h.nextBtn.scrollIntoView=arg=>{scrolledArg=arg};
+  const p=ask(h.ctx,'.opt',1,1000,{slow:'s',no:'n',hold:0,holdNo:0,tip:'Check scroll',nextLabel:'Next',finalLabel:'See results'});
+  h.ctx.stage.onclick({target:h.btns[0]});
+  await new Promise(r=>setTimeout(r,15));
+  assert.equal(h.nextBtn.focusCalled,true);
+  assert.deepEqual(scrolledArg,{block:'nearest'});
+  h.nextBtn.onclick();
+  assert.equal(await p,true);
+});

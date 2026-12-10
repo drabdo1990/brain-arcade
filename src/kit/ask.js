@@ -13,7 +13,7 @@ export async function ask(ctx,sel,ans,ms,{yes='',slow,no,hold,holdNo,tip=null,ne
   const out=ctx.bad(true);
   stage.insertAdjacentHTML('beforeend',`<div class="tip-box" role="status" aria-live="polite"><p class="tip-txt">${tip}</p><button class="btn tip-next" id="tipNext">${out?finalLabel:nextLabel}</button></div>`);
   const next=stage.querySelector('#tipNext');
-  if(next){next.focus();await new Promise(r=>{next.onclick=()=>{next.onclick=null;r()}})}
+  if(next){next.focus();if(next.scrollIntoView)next.scrollIntoView({block:'nearest'});await new Promise(r=>{next.onclick=()=>{next.onclick=null;r()}})}
   if(!live())return false;
   if(out){ctx.finish();return false}
   return true;

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {genRatio} from '../src/games/ratio/generator.js';
+import ratio from '../src/games/ratio/index.js';
 import en from '../src/i18n/en.js';
 import ar from '../src/i18n/ar.js';
 
@@ -53,4 +54,16 @@ test('genRatio generates 4 distinct options, exact integer answers, and valid i1
     }
   }
   assert.equal(seenKinds.size,11,'expected all 11 ratio question kinds');
+});
+
+test('ratio game module exports valid metadata and start function',()=>{
+  assert.equal(ratio.id,'ratio');
+  assert.equal(ratio.zone,'logic');
+  assert.equal(ratio.name,'game.ratio.name');
+  assert.equal(ratio.icon,'🥧');
+  assert.equal(ratio.color,'#14b8a6');
+  assert.equal(typeof ratio.start,'function');
+  assert.ok(Object.hasOwn(en,ratio.name)&&Object.hasOwn(ar,ratio.name));
+  assert.ok(Object.hasOwn(en,ratio.trains)&&Object.hasOwn(ar,ratio.trains));
+  assert.ok(Object.hasOwn(en,ratio.how)&&Object.hasOwn(ar,ratio.how));
 });

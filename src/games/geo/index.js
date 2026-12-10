@@ -80,7 +80,7 @@ export function renderSvg(q){
 export default {
   id:'geo',zone:'logic',name:'game.geo.name',icon:'📐',color:'#6366f1',trains:'game.geo.trains',how:'game.geo.how',
   start:questionGame({
-    max:15,sel:'.ob2',
+    max:12,sel:'.ob2',
     info:(n,max,t)=>t('geo.round',{n,max}),
     generate:genGeo,
     say:(_,t)=>[t('geo.say')],
