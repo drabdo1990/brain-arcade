@@ -2,21 +2,21 @@ package com.example.games
 
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
-/* ---------- 1. Compare Clash ---------- */
-
+/* ---------- 9. Compare Clash (المقارنة الكمية) ---------- */
 data class CompareCheck(
-    val isNei: Boolean,
+    val isNei: Boolean = false,
     val aVal: Double = 0.0,
     val bVal: Double = 0.0,
-    val w1: Pair<Double, Double> = 0.0 to 0.0,
-    val w2: Pair<Double, Double> = 0.0 to 0.0,
+    val sample1: Pair<Double, Double>? = null,
+    val sample2: Pair<Double, Double>? = null,
 )
 
 data class CompareQuestion(
-    val aText: String?,
-    val bText: String?,
+    val aText: String? = null,
+    val bText: String? = null,
     val aKey: String? = null,
     val bKey: String? = null,
     val givenKey: String? = null,
@@ -28,284 +28,294 @@ data class CompareQuestion(
 )
 
 object CompareGenerator {
-    private fun ansOf(a: Int, b: Int): Int = when {
+    internal fun cmpIdx(a: Double, b: Double): Int = when {
+        abs(a - b) < 1e-9 -> 2
         a > b -> 0
-        b > a -> 1
-        else -> 2
+        else -> 1
     }
 
-    private fun toSuperscript(exp: Int): String = exp.toString().map { ch ->
-        when (ch) {
-            '0' -> '\u2070'
-            '1' -> '\u00B9'
-            '2' -> '\u00B2'
-            '3' -> '\u00B3'
-            '4' -> '\u2074'
-            '5' -> '\u2075'
-            '6' -> '\u2076'
-            '7' -> '\u2077'
-            '8' -> '\u2078'
-            '9' -> '\u2079'
-            '-' -> '\u207B'
-            else -> ch
-        }
-    }.joinToString("")
-
-    private fun sup(base: Any, exp: Int): String = "$base${toSuperscript(exp)}"
-
-    private data class BigPowCase(
-        val aText: String,
-        val bText: String,
-        val aVal: Int,
-        val bVal: Int,
-        val lhs: String,
-        val rhs: String,
-    )
-
-    private val bigPowCases = listOf(
-        BigPowCase(sup(2, 30), sup(3, 20), 8, 9, "8", "9"),
-        BigPowCase(sup(2, 40), sup(3, 30), 16, 27, "16", "27"),
-        BigPowCase(sup(4, 15), sup(2, 30), 1, 1, "4\u00B9\u2075", "2\u00B3\u2070"),
-        BigPowCase(sup(9, 10), sup(3, 20), 1, 1, "9\u00B9\u2070", "3\u00B2\u2070"),
-        BigPowCase(sup(5, 20), sup(2, 40), 25, 16, "25", "16"),
-    )
-
-    private val decFractions = listOf(
-        Triple(1, 2, 50),
-        Triple(1, 4, 25),
-        Triple(3, 4, 75),
-        Triple(1, 5, 20),
-        Triple(2, 5, 40),
-        Triple(3, 5, 60),
-        Triple(4, 5, 80),
-    )
-
-    /** Generates one quantitative comparison puzzle calibrated to skill `sk` (1..14). */
     fun generate(sk: Double): CompareQuestion {
-        val tier = when {
-            sk < 4 -> GameUtil.pick(listOf("mul", "half", "sum"))
-            sk < 7 -> GameUtil.pick(listOf("frac", "pct", "dec"))
-            sk < 10 -> GameUtil.pick(listOf("root", "pow", "nei_alg", "frac"))
-            else -> GameUtil.pick(listOf("bigpow", "nei_trap", "alg_bound", "rect_trap", "root"))
+        val kind = when {
+            sk < 4.0 -> GameUtil.pick(listOf("mul", "half", "sum"))
+            sk < 7.0 -> GameUtil.pick(listOf("frac", "dec", "pct"))
+            sk < 10.0 -> GameUtil.pick(listOf("root", "pow", "nei_alg"))
+            else -> GameUtil.pick(listOf("bigpow", "nei_trap", "alg_bound", "rect_trap"))
         }
 
-        return when (tier) {
+        return when (kind) {
             "mul" -> {
-                val x = GameUtil.rnd(3, 9)
-                val y = GameUtil.rnd(3, 9)
-                val p = x * y
-                val d = GameUtil.pick(listOf(-4, -2, -1, 0, 1, 2, 4))
-                val b = p + d
+                val x = GameUtil.rnd(4, 9)
+                val y = GameUtil.rnd(4, 9)
+                val prod = x * y
+                val delta = GameUtil.pick(listOf(-4, -2, -1, 0, 0, 1, 2, 4))
+                val b = prod + delta
                 CompareQuestion(
                     aText = "$x × $y",
                     bText = "$b",
-                    answerIndex = ansOf(p, b),
+                    answerIndex = cmpIdx(prod.toDouble(), b.toDouble()),
                     tipKey = "compare.tip.mul",
-                    tipVars = mapOf("x" to x, "y" to y, "p" to p),
-                    check = CompareCheck(isNei = false, aVal = p.toDouble(), bVal = b.toDouble()),
+                    tipVars = mapOf("x" to x, "y" to y, "p" to prod),
+                    check = CompareCheck(aVal = prod.toDouble(), bVal = b.toDouble()),
                 )
             }
 
             "half" -> {
-                val h = GameUtil.rnd(6, 24)
-                val w = h * 2
-                val d = GameUtil.pick(listOf(-3, -1, 0, 2, 3))
-                val b = h + d
+                val half = GameUtil.rnd(8, 30)
+                val whole = half * 2
+                val delta = GameUtil.pick(listOf(-3, -1, 0, 0, 1, 3))
+                val b = half + delta
                 CompareQuestion(
-                    aText = "1/2 × $w",
+                    aText = "$whole ÷ 2",
                     bText = "$b",
-                    answerIndex = ansOf(h, b),
+                    answerIndex = cmpIdx(half.toDouble(), b.toDouble()),
                     tipKey = "compare.tip.half",
-                    tipVars = mapOf("w" to w, "h" to h),
-                    check = CompareCheck(isNei = false, aVal = h.toDouble(), bVal = b.toDouble()),
+                    tipVars = mapOf("w" to whole, "h" to half),
+                    check = CompareCheck(aVal = half.toDouble(), bVal = b.toDouble()),
                 )
             }
 
             "sum" -> {
-                val x = GameUtil.rnd(12, 38)
-                val y = GameUtil.rnd(11, 39)
-                val p = x + y
-                val d = GameUtil.pick(listOf(-3, -1, 0, 1, 3))
-                val b = p + d
+                val x = GameUtil.rnd(12, 35)
+                val y = GameUtil.rnd(12, 35)
+                val s = x + y
+                val delta = GameUtil.pick(listOf(-3, -1, 0, 0, 1, 3))
+                val b = s + delta
                 CompareQuestion(
                     aText = "$x + $y",
                     bText = "$b",
-                    answerIndex = ansOf(p, b),
+                    answerIndex = cmpIdx(s.toDouble(), b.toDouble()),
                     tipKey = "compare.tip.sum",
-                    tipVars = mapOf("x" to x, "y" to y, "p" to p),
-                    check = CompareCheck(isNei = false, aVal = p.toDouble(), bVal = b.toDouble()),
+                    tipVars = mapOf("x" to x, "y" to y, "p" to s),
+                    check = CompareCheck(aVal = s.toDouble(), bVal = b.toDouble()),
                 )
             }
 
             "frac" -> {
-                val d1 = GameUtil.rnd(3, 8)
-                val n1 = GameUtil.rnd(1, d1 - 1)
-                val d2 = GameUtil.rnd(3, 9)
-                val n2 = GameUtil.rnd(1, d2 - 1)
-                val lVal = n1 * d2
-                val rVal = n2 * d1
+                val pairs = listOf(
+                    intArrayOf(3, 4, 5, 7),
+                    intArrayOf(2, 3, 5, 8),
+                    intArrayOf(4, 5, 7, 9),
+                    intArrayOf(3, 5, 6, 10),
+                    intArrayOf(5, 6, 4, 5),
+                    intArrayOf(7, 8, 6, 7),
+                    intArrayOf(2, 5, 4, 10),
+                    intArrayOf(3, 8, 2, 5),
+                )
+                val p = GameUtil.pick(pairs)
+                val n1 = p[0]
+                val d1 = p[1]
+                val n2 = p[2]
+                val d2 = p[3]
+                val aVal = n1.toDouble() / d1.toDouble()
+                val bVal = n2.toDouble() / d2.toDouble()
                 CompareQuestion(
                     aText = "$n1/$d1",
                     bText = "$n2/$d2",
-                    answerIndex = ansOf(lVal, rVal),
+                    answerIndex = cmpIdx(aVal, bVal),
                     tipKey = "compare.tip.cross",
-                    tipVars = mapOf("n1" to n1, "d2" to d2, "n2" to n2, "d1" to d1, "L" to lVal, "R" to rVal),
-                    check = CompareCheck(isNei = false, aVal = lVal.toDouble(), bVal = rVal.toDouble()),
+                    tipVars = mapOf("n1" to n1, "d2" to d2, "L" to (n1 * d2), "n2" to n2, "d1" to d1, "R" to (n2 * d1)),
+                    check = CompareCheck(aVal = aVal, bVal = bVal),
                 )
             }
 
             "dec" -> {
-                val fr = GameUtil.pick(decFractions)
-                val d = GameUtil.pick(listOf(-10, -5, 0, 5, 10))
-                val bPct = fr.third + d
-                val bDec = if (bPct % 10 == 0) {
-                    "0.${bPct / 10}"
-                } else {
-                    "0.${bPct.toString().padStart(2, '0')}"
-                }
+                data class DecCase(val n: Int, val d: Int, val dec: Double, val pct: Int)
+                val cases = listOf(
+                    DecCase(1, 4, 0.25, 25),
+                    DecCase(3, 4, 0.7, 75),
+                    DecCase(1, 5, 0.22, 20),
+                    DecCase(2, 5, 0.4, 40),
+                    DecCase(3, 5, 0.55, 60),
+                    DecCase(1, 2, 0.48, 50),
+                    DecCase(4, 5, 0.8, 80),
+                )
+                val c = GameUtil.pick(cases)
+                val aVal = c.n.toDouble() / c.d.toDouble()
+                val bVal = c.dec
                 CompareQuestion(
-                    aText = "${fr.first}/${fr.second}",
-                    bText = bDec,
-                    answerIndex = ansOf(fr.third, bPct),
+                    aText = "${c.n}/${c.d}",
+                    bText = "${c.dec}",
+                    answerIndex = cmpIdx(aVal, bVal),
                     tipKey = "compare.tip.dec",
-                    tipVars = mapOf("n" to fr.first, "d" to fr.second, "pct" to fr.third),
-                    check = CompareCheck(isNei = false, aVal = fr.third.toDouble(), bVal = bPct.toDouble()),
+                    tipVars = mapOf("n" to c.n, "d" to c.d, "pct" to c.pct),
+                    check = CompareCheck(aVal = aVal, bVal = bVal),
                 )
             }
 
             "pct" -> {
-                val p1 = GameUtil.pick(listOf(10, 20, 25, 50))
-                val w1 = GameUtil.rnd(2, 9) * 20
-                val v1 = (p1 * w1) / 100
-                val p2 = GameUtil.pick(listOf(10, 20, 25, 50))
-                val w2 = GameUtil.rnd(2, 9) * 20
-                val v2 = (p2 * w2) / 100
+                data class PctCase(val p1: Int, val n1: Int, val p2: Int, val n2: Int)
+                val cases = listOf(
+                    PctCase(20, 60, 30, 40),
+                    PctCase(25, 80, 10, 180),
+                    PctCase(50, 36, 25, 80),
+                    PctCase(10, 150, 30, 50),
+                    PctCase(40, 50, 25, 72),
+                )
+                val c = GameUtil.pick(cases)
+                val v1 = (c.p1 * c.n1) / 100
+                val v2 = (c.p2 * c.n2) / 100
                 CompareQuestion(
-                    aText = "$p1% × $w1",
-                    bText = "$p2% × $w2",
-                    answerIndex = ansOf(v1, v2),
+                    aText = "${c.p1}% × ${c.n1}",
+                    bText = "${c.p2}% × ${c.n2}",
+                    answerIndex = cmpIdx(v1.toDouble(), v2.toDouble()),
                     tipKey = "compare.tip.pct",
                     tipVars = mapOf("v1" to v1, "v2" to v2),
-                    check = CompareCheck(isNei = false, aVal = v1.toDouble(), bVal = v2.toDouble()),
+                    check = CompareCheck(aVal = v1.toDouble(), bVal = v2.toDouble()),
                 )
             }
 
             "root" -> {
-                val r = GameUtil.rnd(4, 12)
-                val off = GameUtil.pick(listOf(-3, -1, 0, 1, 3))
-                val n = r * r + off
-                val rSq = r * r
+                val cases = listOf(
+                    intArrayOf(50, 7),
+                    intArrayOf(48, 7),
+                    intArrayOf(64, 8),
+                    intArrayOf(80, 9),
+                    intArrayOf(37, 6),
+                    intArrayOf(100, 10),
+                    intArrayOf(27, 5),
+                )
+                val c = GameUtil.pick(cases)
+                val rad = c[0]
+                val k = c[1]
+                val kSq = k * k
+                val aVal = kotlin.math.sqrt(rad.toDouble())
+                val bVal = k.toDouble()
                 CompareQuestion(
-                    aText = "√$n",
-                    bText = "$r",
-                    answerIndex = ansOf(n, rSq),
+                    aText = "√$rad",
+                    bText = "$k",
+                    answerIndex = cmpIdx(aVal, bVal),
                     tipKey = "compare.tip.squareBoth",
-                    tipVars = mapOf("a" to n, "b" to rSq),
-                    check = CompareCheck(isNei = false, aVal = n.toDouble(), bVal = rSq.toDouble()),
+                    tipVars = mapOf("a" to rad, "b" to kSq),
+                    check = CompareCheck(aVal = aVal, bVal = bVal),
                 )
             }
 
             "pow" -> {
-                if (Random.nextDouble() < 0.5) {
+                if (Random.nextBoolean()) {
                     val b = GameUtil.pick(listOf(2, 3, 4, 5))
-                    val e = GameUtil.rnd(2, 4)
-                    val v = b.toDouble().pow(e).toInt()
-                    val d = GameUtil.pick(listOf(-4, 0, 4))
-                    val rhs = v + d
+                    val isEven = Random.nextBoolean()
+                    val e1 = if (isEven) 2 else 3
+                    val e2 = if (isEven) 3 else 2
+                    val v1 = (-b.toDouble()).pow(e1.toDouble())
+                    val v2 = (-b.toDouble()).pow(e2.toDouble())
                     CompareQuestion(
-                        aText = sup(b, e),
-                        bText = "$rhs",
-                        answerIndex = ansOf(v, rhs),
-                        tipKey = "compare.tip.powVal",
-                        tipVars = mapOf("b" to b, "e" to e, "v" to v),
-                        check = CompareCheck(isNei = false, aVal = v.toDouble(), bVal = rhs.toDouble()),
+                        aText = "(-$b)^$e1",
+                        bText = "(-$b)^$e2",
+                        answerIndex = cmpIdx(v1, v2),
+                        tipKey = "compare.tip.evenOddPow",
+                        check = CompareCheck(aVal = v1, bVal = v2),
                     )
                 } else {
-                    val base = -GameUtil.rnd(2, 3)
-                    val e1 = GameUtil.pick(listOf(2, 4))
-                    val e2 = GameUtil.pick(listOf(3, 5))
-                    val v1 = base.toDouble().pow(e1).toInt()
-                    val v2 = base.toDouble().pow(e2).toInt()
+                    val cases = listOf(
+                        intArrayOf(2, 5, 30),
+                        intArrayOf(3, 3, 27),
+                        intArrayOf(2, 6, 60),
+                        intArrayOf(5, 2, 24),
+                        intArrayOf(4, 3, 64),
+                    )
+                    val c = GameUtil.pick(cases)
+                    val base = c[0]
+                    val exp = c[1]
+                    val rhs = c[2]
+                    val v = base.toDouble().pow(exp.toDouble()).roundToInt()
                     CompareQuestion(
-                        aText = sup("($base)", e1),
-                        bText = sup("($base)", e2),
-                        answerIndex = ansOf(v1, v2),
-                        tipKey = "compare.tip.evenOddPow",
-                        check = CompareCheck(isNei = false, aVal = v1.toDouble(), bVal = v2.toDouble()),
+                        aText = "$base^$exp",
+                        bText = "$rhs",
+                        answerIndex = cmpIdx(v.toDouble(), rhs.toDouble()),
+                        tipKey = "compare.tip.powVal",
+                        tipVars = mapOf("b" to base, "e" to exp, "v" to v),
+                        check = CompareCheck(aVal = v.toDouble(), bVal = rhs.toDouble()),
                     )
                 }
             }
 
             "nei_alg" -> {
-                if (Random.nextDouble() < 0.5) {
+                if (Random.nextBoolean()) {
                     CompareQuestion(
-                        aText = sup("x", 2),
+                        aText = "x²",
                         bText = "x",
                         answerIndex = 3,
                         tipKey = "compare.tip.try01",
-                        check = CompareCheck(isNei = true, w1 = 4.0 to 2.0, w2 = 0.25 to 0.5),
-                    )
-                } else {
-                    val k = GameUtil.rnd(2, 5)
-                    val x2 = k + 2
-                    CompareQuestion(
-                        aText = "2x",
-                        bText = "x + $k",
-                        answerIndex = 3,
-                        tipKey = "compare.tip.tryPlug",
-                        tipVars = mapOf("a" to 0, "b" to k, "c" to x2),
                         check = CompareCheck(
                             isNei = true,
-                            w1 = 0.0 to k.toDouble(),
-                            w2 = (2 * x2).toDouble() to (x2 + k).toDouble(),
+                            sample1 = 4.0 to 2.0,
+                            sample2 = 0.25 to 0.5,
+                        ),
+                    )
+                } else {
+                    val c = GameUtil.rnd(3, 9)
+                    CompareQuestion(
+                        aText = "2x",
+                        bText = "x + $c",
+                        answerIndex = 3,
+                        tipKey = "compare.tip.tryPlug",
+                        tipVars = mapOf("a" to 1, "c" to (c + 2)),
+                        check = CompareCheck(
+                            isNei = true,
+                            sample1 = 2.0 to (1.0 + c),
+                            sample2 = (2.0 * (c + 2)) to ((c + 2.0) + c),
                         ),
                     )
                 }
             }
 
             "bigpow" -> {
-                val p = GameUtil.pick(bigPowCases)
+                data class BigPowCase(
+                    val aExpr: String,
+                    val bExpr: String,
+                    val lhsBase: Int,
+                    val rhsBase: Int,
+                    val lhsStep: String,
+                    val rhsStep: String,
+                )
+                val cases = listOf(
+                    BigPowCase("2^30", "3^20", 8, 9, "2^30 = (2³)^10 = 8^10", "3^20 = (3²)^10 = 9^10"),
+                    BigPowCase("3^20", "2^30", 9, 8, "3^20 = (3²)^10 = 9^10", "2^30 = (2³)^10 = 8^10"),
+                    BigPowCase("2^40", "3^20", 16, 9, "2^40 = (2⁴)^10 = 16^10", "3^20 = (3²)^10 = 9^10"),
+                    BigPowCase("5^20", "3^30", 25, 27, "5^20 = (5²)^10 = 25^10", "3^30 = (3³)^10 = 27^10"),
+                    BigPowCase("4^15", "2^30", 8, 8, "4^15 = (2²)^15 = 2^30", "2^30"),
+                )
+                val c = GameUtil.pick(cases)
                 CompareQuestion(
-                    aText = p.aText,
-                    bText = p.bText,
-                    answerIndex = ansOf(p.aVal, p.bVal),
+                    aText = c.aExpr,
+                    bText = c.bExpr,
+                    answerIndex = cmpIdx(c.lhsBase.toDouble(), c.rhsBase.toDouble()),
                     tipKey = "compare.tip.sameExp",
-                    tipVars = mapOf("lhs" to p.lhs, "rhs" to p.rhs),
-                    check = CompareCheck(isNei = false, aVal = p.aVal.toDouble(), bVal = p.bVal.toDouble()),
+                    tipVars = mapOf("lhs" to c.lhsStep, "rhs" to c.rhsStep),
+                    check = CompareCheck(aVal = c.lhsBase.toDouble(), bVal = c.rhsBase.toDouble()),
                 )
             }
 
             "alg_bound" -> {
-                if (Random.nextDouble() < 0.5) {
+                if (Random.nextBoolean()) {
                     CompareQuestion(
-                        aText = sup("x", 2),
+                        aText = "x²",
                         bText = "x",
                         givenKey = "compare.given.gt1",
                         answerIndex = 0,
                         tipKey = "compare.tip.gt1",
-                        check = CompareCheck(isNei = false, aVal = 4.0, bVal = 2.0),
+                        check = CompareCheck(aVal = 4.0, bVal = 2.0),
                     )
                 } else {
                     CompareQuestion(
-                        aText = sup("x", 2),
-                        bText = "x",
+                        aText = "x",
+                        bText = "x²",
                         givenKey = "compare.given.bt01",
-                        answerIndex = 1,
+                        answerIndex = 0,
                         tipKey = "compare.tip.bt01",
-                        check = CompareCheck(isNei = false, aVal = 0.25, bVal = 0.5),
+                        check = CompareCheck(aVal = 0.5, bVal = 0.25),
                     )
                 }
             }
 
             "rect_trap" -> {
-                val p = GameUtil.rnd(4, 7) * 4
-                val sq = (p / 4) * (p / 4)
-                val target = sq - 1
+                val p = GameUtil.pick(listOf(20, 24, 28, 32))
+                val maxA = (p / 4) * (p / 4)
+                val minA = 1 * (p / 2 - 1)
+                val b = (minA + maxA) / 2
                 CompareQuestion(
-                    aText = null,
                     aKey = "compare.val.area",
-                    bText = "$target",
-                    bKey = null,
+                    bText = "$b",
                     givenKey = "compare.given.perim",
                     givenVars = mapOf("p" to p),
                     answerIndex = 3,
@@ -313,35 +323,37 @@ object CompareGenerator {
                     tipVars = mapOf("p" to p),
                     check = CompareCheck(
                         isNei = true,
-                        w1 = sq.toDouble() to target.toDouble(),
-                        w2 = (p / 2 - 1).toDouble() to target.toDouble(),
+                        sample1 = maxA.toDouble() to b.toDouble(),
+                        sample2 = minA.toDouble() to b.toDouble(),
                     ),
                 )
             }
 
             else -> {
-                // nei_trap: a > b => a² vs b²
                 CompareQuestion(
-                    aText = sup("a", 2),
-                    bText = sup("b", 2),
+                    aText = "a²",
+                    bText = "b²",
                     givenKey = "compare.given.agtb",
                     answerIndex = 3,
                     tipKey = "compare.tip.negSq",
-                    check = CompareCheck(isNei = true, w1 = 9.0 to 4.0, w2 = 1.0 to 4.0),
+                    check = CompareCheck(
+                        isNei = true,
+                        sample1 = 9.0 to 4.0,
+                        sample2 = 1.0 to 4.0,
+                    ),
                 )
             }
         }
     }
 }
 
-/* ---------- 2. Ratio Rush ---------- */
-
+/* ---------- 10. Ratio Rush (سباق النسب) ---------- */
 data class RatioQuestion(
     val promptKey: String,
     val promptVars: Map<String, Any>,
     val barFraction: Float?,
-    val suffix: String,
     val answer: String,
+    val suffix: String,
     val options: List<String>,
     val tipKey: String,
     val tipVars: Map<String, Any>,
@@ -351,81 +363,71 @@ data class RatioQuestion(
 }
 
 object RatioGenerator {
-    private val invPropPairs = listOf(
-        listOf(6, 8, 4, 12),
-        listOf(4, 9, 6, 6),
-        listOf(3, 8, 6, 4),
-        listOf(5, 6, 3, 10),
-        listOf(8, 6, 12, 4),
-    )
+    private fun makeOpts(ans: Int, step: Int, suffix: String = ""): List<String> =
+        GameUtil.numOpts(ans, step).map { "$it$suffix" }
 
-    private fun fmt(valInt: Int, step: Int, suffix: String = ""): Pair<String, List<String>> {
-        val opts = GameUtil.numOpts(valInt, step).map { "$it$suffix" }
-        return "$valInt$suffix" to opts
-    }
-
-    /** Generates one GAT percentage, ratio, or average problem at skill `sk` (1..14). */
     fun generate(sk: Double): RatioQuestion {
         val kind = when {
-            sk < 4 -> GameUtil.pick(listOf("pctOf", "avg3"))
-            sk < 7 -> GameUtil.pick(listOf("discount", "split", "whatPct"))
-            sk < 10 -> GameUtil.pick(listOf("prop", "missingAvg", "revPct"))
+            sk < 4.0 -> GameUtil.pick(listOf("pctOf", "avg3"))
+            sk < 7.0 -> GameUtil.pick(listOf("discount", "split", "whatPct"))
+            sk < 10.0 -> GameUtil.pick(listOf("prop", "missingAvg", "revPct"))
             else -> GameUtil.pick(listOf("succPct", "invProp", "ratioDiff"))
         }
 
         return when (kind) {
             "pctOf" -> {
                 val p = GameUtil.pick(listOf(10, 20, 25, 50, 75))
-                val base = if (p == 25 || p == 75) GameUtil.rnd(1, 6) * 20 else GameUtil.rnd(2, 12) * 10
-                val ans = (p * base) / 100
-                val (answer, options) = fmt(ans, 5)
+                val k = GameUtil.rnd(2, 12)
+                val w = k * 20
+                val ans = (p * w) / 100
+                val opts = makeOpts(ans, maxOf(2, w / 20))
                 RatioQuestion(
                     promptKey = "ratio.q.pctOf",
-                    promptVars = mapOf("p" to p, "w" to base),
+                    promptVars = mapOf("p" to p, "w" to w),
                     barFraction = p / 100f,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.pctOf",
-                    tipVars = mapOf("p" to p, "w" to base, "ans" to ans),
+                    tipVars = mapOf("p" to p, "w" to w, "ans" to ans),
                     expectedInt = ans,
                 )
             }
 
             "avg3" -> {
-                val m = GameUtil.rnd(6, 25)
-                val d1 = GameUtil.rnd(1, 5)
-                val d2 = GameUtil.rnd(1, 5)
-                val a = m - d1
-                val b = m + d2
-                val c = m * 3 - a - b
-                val (answer, options) = fmt(m, 2)
+                val mid = GameUtil.rnd(6, 25)
+                val step = GameUtil.rnd(2, 6)
+                val a = mid - step
+                val b = mid
+                val c = mid + step
+                val sum = a + b + c
+                val opts = makeOpts(mid, step)
                 RatioQuestion(
                     promptKey = "ratio.q.avg3",
                     promptVars = mapOf("a" to a, "b" to b, "c" to c),
                     barFraction = null,
+                    answer = "$mid",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.avg3",
-                    tipVars = mapOf("sum" to (a + b + c), "ans" to m),
-                    expectedInt = m,
+                    tipVars = mapOf("sum" to sum, "ans" to mid),
+                    expectedInt = mid,
                 )
             }
 
             "discount" -> {
-                val p = GameUtil.pick(listOf(10, 20, 25, 30))
+                val p = GameUtil.pick(listOf(10, 20, 25, 50))
                 val w = GameUtil.rnd(2, 10) * 20
                 val off = (p * w) / 100
                 val ans = w - off
-                val (answer, options) = fmt(ans, 10)
+                val opts = makeOpts(ans, maxOf(4, off / 2))
                 RatioQuestion(
                     promptKey = "ratio.q.discount",
-                    promptVars = mapOf("p" to p, "w" to w),
+                    promptVars = mapOf("w" to w, "p" to p),
                     barFraction = (100 - p) / 100f,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.discount",
                     tipVars = mapOf("p" to p, "w" to w, "off" to off, "ans" to ans),
                     expectedInt = ans,
@@ -433,44 +435,38 @@ object RatioGenerator {
             }
 
             "split" -> {
-                val a = GameUtil.rnd(1, 5)
-                var b: Int
-                do {
-                    b = GameUtil.rnd(2, 6)
-                } while (a == b)
-                val unit = GameUtil.rnd(2, 9)
-                val tot = (a + b) * unit
+                val ratios = listOf(1 to 2, 1 to 3, 2 to 3, 3 to 5, 1 to 4)
+                val (a, b) = GameUtil.pick(ratios)
+                val sum = a + b
+                val unit = GameUtil.rnd(3, 12)
+                val tot = sum * unit
                 val ans = a * unit
-                val (answer, options) = fmt(ans, unit)
+                val opts = makeOpts(ans, unit)
                 RatioQuestion(
                     promptKey = "ratio.q.split",
-                    promptVars = mapOf("a" to a, "b" to b, "tot" to tot),
-                    barFraction = a.toFloat() / (a + b).toFloat(),
+                    promptVars = mapOf("tot" to tot, "a" to a, "b" to b),
+                    barFraction = a.toFloat() / sum.toFloat(),
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.split",
-                    tipVars = mapOf("a" to a, "b" to b, "sum" to (a + b), "unit" to unit, "ans" to ans),
+                    tipVars = mapOf("a" to a, "b" to b, "sum" to sum, "unit" to unit, "ans" to ans),
                     expectedInt = ans,
                 )
             }
 
             "whatPct" -> {
-                var w: Int
-                var p: Int
-                do {
-                    w = GameUtil.pick(listOf(20, 25, 40, 50, 80, 100))
-                    p = GameUtil.pick(listOf(10, 15, 20, 25, 30, 40, 50, 60, 75, 80))
-                } while ((p * w) % 100 != 0)
+                val p = GameUtil.pick(listOf(10, 20, 25, 40, 50, 75, 80))
+                val w = GameUtil.rnd(2, 8) * 20
                 val part = (p * w) / 100
-                val (answer, options) = fmt(p, 5, "%")
+                val opts = makeOpts(p, 10, "%")
                 RatioQuestion(
                     promptKey = "ratio.q.whatPct",
                     promptVars = mapOf("part" to part, "w" to w),
                     barFraction = p / 100f,
+                    answer = "$p%",
                     suffix = "%",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.whatPct",
                     tipVars = mapOf("part" to part, "w" to w, "p" to p),
                     expectedInt = p,
@@ -479,18 +475,21 @@ object RatioGenerator {
 
             "prop" -> {
                 val a = GameUtil.rnd(2, 6)
-                val k = GameUtil.rnd(3, 9)
+                val k = GameUtil.rnd(3, 10)
                 val b = a * k
-                val c = GameUtil.rnd(a + 1, a + 6)
+                var c: Int
+                do {
+                    c = GameUtil.rnd(3, 9)
+                } while (c == a)
                 val ans = c * k
-                val (answer, options) = fmt(ans, k)
+                val opts = makeOpts(ans, k)
                 RatioQuestion(
                     promptKey = "ratio.q.prop",
                     promptVars = mapOf("a" to a, "b" to b, "c" to c),
                     barFraction = null,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.prop",
                     tipVars = mapOf("a" to a, "b" to b, "k" to k, "c" to c, "ans" to ans),
                     expectedInt = ans,
@@ -499,91 +498,116 @@ object RatioGenerator {
 
             "missingAvg" -> {
                 val m = GameUtil.rnd(10, 25)
-                val a = GameUtil.rnd(m - 6, m + 4)
-                val b = GameUtil.rnd(m - 6, m + 4)
-                val c = m * 3 - a - b
-                val (answer, options) = fmt(c, 3)
+                val a = m - GameUtil.rnd(2, 7)
+                val b = m + GameUtil.rnd(1, 5)
+                val sum3 = 3 * m
+                val sum2 = a + b
+                val ans = sum3 - sum2
+                val opts = makeOpts(ans, 3)
                 RatioQuestion(
                     promptKey = "ratio.q.missingAvg",
                     promptVars = mapOf("a" to a, "b" to b, "m" to m),
                     barFraction = null,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.missingAvg",
-                    tipVars = mapOf("m" to m, "sum3" to (m * 3), "sum2" to (a + b), "ans" to c),
-                    expectedInt = c,
+                    tipVars = mapOf("m" to m, "sum3" to sum3, "sum2" to sum2, "ans" to ans),
+                    expectedInt = ans,
                 )
             }
 
             "revPct" -> {
-                val p = GameUtil.pick(listOf(20, 25, 50))
-                val ans = if (p == 25) GameUtil.rnd(1, 6) * 20 else GameUtil.rnd(2, 12) * 10
-                val part = (p * ans) / 100
-                val (answer, options) = fmt(ans, 10)
+                val pairs = listOf(10 to 10, 20 to 5, 25 to 4, 50 to 2)
+                val (p, mult) = GameUtil.pick(pairs)
+                val part = GameUtil.rnd(4, 18)
+                val ans = part * mult
+                val opts = makeOpts(ans, part)
                 RatioQuestion(
                     promptKey = "ratio.q.revPct",
                     promptVars = mapOf("p" to p, "part" to part),
                     barFraction = p / 100f,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.revPct",
-                    tipVars = mapOf("p" to p, "part" to part, "mult" to (100 / p), "ans" to ans),
+                    tipVars = mapOf("p" to p, "mult" to mult, "part" to part, "ans" to ans),
                     expectedInt = ans,
                 )
             }
 
             "succPct" -> {
-                val p = GameUtil.pick(listOf(10, 20, 30))
-                val net = (100 + p) * (100 - p) / 100 - 100
-                val (answer, options) = fmt(net, 2, "%")
+                val p = GameUtil.pick(listOf(10, 20, 30, 40, 50))
+                val net = -(p * p) / 100
+                val afterUp = 100 + p
+                val afterDown = 100 + net
+                val distractors = linkedSetOf(
+                    "$net%",
+                    "0%",
+                    "+${(p * p) / 100}%",
+                    "-${p}%",
+                    "-${2 * p}%",
+                ).take(4)
+                val opts = GameUtil.shuffle(distractors.toList())
                 RatioQuestion(
                     promptKey = "ratio.q.succPct",
                     promptVars = mapOf("p" to p),
-                    barFraction = null,
+                    barFraction = afterDown / 100f,
+                    answer = "$net%",
                     suffix = "%",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.succPct",
-                    tipVars = mapOf("p" to p, "afterUp" to (100 + p), "afterDown" to (100 + net), "net" to net),
+                    tipVars = mapOf("p" to p, "afterUp" to afterUp, "afterDown" to afterDown, "net" to net),
                     expectedInt = net,
                 )
             }
 
             "invProp" -> {
-                val (w1, d1, w2, d2) = GameUtil.pick(invPropPairs)
-                val (answer, options) = fmt(d2, 2)
+                val cases = listOf(
+                    intArrayOf(4, 6, 8),
+                    intArrayOf(3, 8, 6),
+                    intArrayOf(6, 10, 12),
+                    intArrayOf(5, 12, 10),
+                    intArrayOf(4, 9, 6),
+                    intArrayOf(8, 6, 12),
+                )
+                val c = GameUtil.pick(cases)
+                val w1 = c[0]
+                val d1 = c[1]
+                val w2 = c[2]
+                val prod = w1 * d1
+                val ans = prod / w2
+                val opts = makeOpts(ans, 2)
                 RatioQuestion(
                     promptKey = "ratio.q.invProp",
                     promptVars = mapOf("w1" to w1, "d1" to d1, "w2" to w2),
                     barFraction = null,
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.invProp",
-                    tipVars = mapOf("w1" to w1, "d1" to d1, "prod" to (w1 * d1), "w2" to w2, "ans" to d2),
-                    expectedInt = d2,
+                    tipVars = mapOf("w1" to w1, "d1" to d1, "prod" to prod, "w2" to w2, "ans" to ans),
+                    expectedInt = ans,
                 )
             }
 
             else -> {
-                // ratioDiff
-                val a = GameUtil.rnd(2, 5)
-                val b = a + GameUtil.rnd(1, 4)
-                val unit = GameUtil.rnd(3, 9)
-                val diff = (b - a) * unit
+                val ratios = listOf(2 to 5, 3 to 7, 1 to 4, 2 to 7, 3 to 8)
+                val (a, b) = GameUtil.pick(ratios)
+                val d = b - a
+                val unit = GameUtil.rnd(3, 10)
+                val diff = d * unit
                 val ans = a * unit
-                val (answer, options) = fmt(ans, unit)
+                val opts = makeOpts(ans, unit)
                 RatioQuestion(
                     promptKey = "ratio.q.ratioDiff",
                     promptVars = mapOf("a" to a, "b" to b, "diff" to diff),
                     barFraction = a.toFloat() / (a + b).toFloat(),
+                    answer = "$ans",
                     suffix = "",
-                    answer = answer,
-                    options = options,
+                    options = opts,
                     tipKey = "ratio.tip.ratioDiff",
-                    tipVars = mapOf("a" to a, "b" to b, "d" to (b - a), "unit" to unit, "ans" to ans),
+                    tipVars = mapOf("a" to a, "b" to b, "d" to d, "unit" to unit, "ans" to ans),
                     expectedInt = ans,
                 )
             }
@@ -591,8 +615,7 @@ object RatioGenerator {
     }
 }
 
-/* ---------- 3. Shape Sense ---------- */
-
+/* ---------- 11. Shape Sense (حس الأشكال) ---------- */
 enum class GeoKind {
     RECT_AREA,
     RECT_PERIM,
@@ -624,46 +647,14 @@ data class GeoQuestion(
 }
 
 object GeoGenerator {
-    private val pythTriples = listOf(
-        Triple(3, 4, 5),
-        Triple(6, 8, 10),
-        Triple(5, 12, 13),
-        Triple(9, 12, 15),
-        Triple(8, 15, 17),
-    )
+    private fun makeOpts(ans: Int, step: Int, suffix: String = ""): List<String> =
+        GameUtil.numOpts(ans, step).map { "$it$suffix" }
 
-    private fun mk(
-        kind: GeoKind,
-        params: Map<String, Int>,
-        promptKey: String,
-        promptVars: Map<String, Any>,
-        ans: Int,
-        step: Int,
-        suffix: String,
-        tipKey: String,
-        tipVars: Map<String, Any>,
-    ): GeoQuestion {
-        val opts = GameUtil.numOpts(ans, step).map { "$it$suffix" }
-        val display = "$ans$suffix"
-        return GeoQuestion(
-            kind = kind,
-            params = params,
-            promptKey = promptKey,
-            promptVars = promptVars,
-            answer = display,
-            options = opts,
-            tipKey = tipKey,
-            tipVars = tipVars,
-            expectedDisplay = display,
-        )
-    }
-
-    /** Generates one GAT geometry shortcut problem at skill `sk` (1..14). */
     fun generate(sk: Double): GeoQuestion {
         val kind = when {
-            sk < 4 -> GameUtil.pick(listOf(GeoKind.RECT_AREA, GeoKind.RECT_PERIM, GeoKind.LINE_ANG))
-            sk < 7 -> GameUtil.pick(listOf(GeoKind.TRI_ANG, GeoKind.RIGHT_TRI, GeoKind.GRID_FRAC))
-            sk < 10 -> GameUtil.pick(listOf(GeoKind.EXT_ANG, GeoKind.ISO_ANG, GeoKind.PAR_ANG, GeoKind.FRAME))
+            sk < 4.0 -> GameUtil.pick(listOf(GeoKind.RECT_AREA, GeoKind.RECT_PERIM, GeoKind.LINE_ANG))
+            sk < 7.0 -> GameUtil.pick(listOf(GeoKind.TRI_ANG, GeoKind.RIGHT_TRI, GeoKind.GRID_FRAC))
+            sk < 10.0 -> GameUtil.pick(listOf(GeoKind.EXT_ANG, GeoKind.ISO_ANG, GeoKind.PAR_ANG, GeoKind.FRAME))
             else -> GameUtil.pick(listOf(GeoKind.PYTH, GeoKind.INSCRIBED_TRI, GeoKind.CIRCLE_SQ))
         }
 
@@ -672,256 +663,266 @@ object GeoGenerator {
                 val w = GameUtil.rnd(4, 12)
                 val h = GameUtil.rnd(3, 9)
                 val ans = w * h
-                mk(
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("w" to w, "h" to h),
                     promptKey = "geo.q.rectArea",
                     promptVars = mapOf("w" to w, "h" to h),
-                    ans = ans,
-                    step = w,
-                    suffix = "",
+                    answer = "$ans",
+                    options = makeOpts(ans, maxOf(2, w)),
                     tipKey = "geo.tip.rectArea",
                     tipVars = mapOf("w" to w, "h" to h, "ans" to ans),
+                    expectedDisplay = "$ans",
                 )
             }
 
             GeoKind.RECT_PERIM -> {
                 val w = GameUtil.rnd(4, 12)
                 val h = GameUtil.rnd(3, 9)
-                val sum = w + h
-                val ans = 2 * sum
-                mk(
+                val ans = 2 * (w + h)
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("w" to w, "h" to h),
                     promptKey = "geo.q.rectPerim",
                     promptVars = mapOf("w" to w, "h" to h),
-                    ans = ans,
-                    step = 2,
-                    suffix = "",
+                    answer = "$ans",
+                    options = makeOpts(ans, 4),
                     tipKey = "geo.tip.rectPerim",
-                    tipVars = mapOf("w" to w, "h" to h, "sum" to sum, "ans" to ans),
+                    tipVars = mapOf("w" to w, "h" to h, "sum" to (w + h), "ans" to ans),
+                    expectedDisplay = "$ans",
                 )
             }
 
             GeoKind.LINE_ANG -> {
-                val a = GameUtil.rnd(25, 155)
+                val a = GameUtil.rnd(4, 14) * 10
                 val ans = 180 - a
-                mk(
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("a" to a),
                     promptKey = "geo.q.lineAng",
                     promptVars = mapOf("a" to a),
-                    ans = ans,
-                    step = 10,
-                    suffix = "°",
+                    answer = "${ans}°",
+                    options = makeOpts(ans, 10, "°"),
                     tipKey = "geo.tip.lineAng",
                     tipVars = mapOf("a" to a, "ans" to ans),
+                    expectedDisplay = "${ans}°",
                 )
             }
 
             GeoKind.TRI_ANG -> {
-                val a = GameUtil.rnd(30, 80)
-                val b = GameUtil.rnd(30, 150 - a)
-                val sum = a + b
-                val ans = 180 - sum
-                mk(
+                val a = GameUtil.rnd(4, 8) * 10
+                val b = GameUtil.rnd(3, 7) * 10
+                val ans = 180 - (a + b)
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("a" to a, "b" to b),
                     promptKey = "geo.q.triAng",
                     promptVars = mapOf("a" to a, "b" to b),
-                    ans = ans,
-                    step = 10,
-                    suffix = "°",
+                    answer = "${ans}°",
+                    options = makeOpts(ans, 10, "°"),
                     tipKey = "geo.tip.triAng",
-                    tipVars = mapOf("a" to a, "b" to b, "sum" to sum, "ans" to ans),
+                    tipVars = mapOf("a" to a, "b" to b, "sum" to (a + b), "ans" to ans),
+                    expectedDisplay = "${ans}°",
                 )
             }
 
             GeoKind.RIGHT_TRI -> {
-                val a = GameUtil.rnd(2, 7) * 2
-                val b = GameUtil.rnd(3, 12)
-                val prod = a * b
-                val ans = prod / 2
-                mk(
+                val a = GameUtil.rnd(2, 6) * 2
+                val b = GameUtil.rnd(3, 9)
+                val ans = (a * b) / 2
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("a" to a, "b" to b),
                     promptKey = "geo.q.rightTri",
                     promptVars = mapOf("a" to a, "b" to b),
-                    ans = ans,
-                    step = b,
-                    suffix = "",
+                    answer = "$ans",
+                    options = makeOpts(ans, a),
                     tipKey = "geo.tip.rightTri",
-                    tipVars = mapOf("a" to a, "b" to b, "prod" to prod, "ans" to ans),
+                    tipVars = mapOf("a" to a, "b" to b, "prod" to (a * b), "ans" to ans),
+                    expectedDisplay = "$ans",
                 )
             }
 
             GeoKind.GRID_FRAC -> {
-                val (rows, cols) = GameUtil.pick(listOf(2 to 2, 1 to 5, 2 to 5))
-                val total = rows * cols
-                val shaded = GameUtil.rnd(1, total - 1)
-                val ans = (shaded * 100) / total
-                mk(
+                data class GridCase(val rows: Int, val cols: Int, val shaded: Int, val pct: Int)
+                val cases = listOf(
+                    GridCase(2, 2, 1, 25),
+                    GridCase(2, 2, 3, 75),
+                    GridCase(2, 4, 2, 25),
+                    GridCase(2, 4, 4, 50),
+                    GridCase(2, 4, 6, 75),
+                    GridCase(2, 5, 2, 20),
+                    GridCase(2, 5, 4, 40),
+                    GridCase(2, 5, 6, 60),
+                    GridCase(2, 5, 8, 80),
+                )
+                val c = GameUtil.pick(cases)
+                val total = c.rows * c.cols
+                GeoQuestion(
                     kind = kind,
-                    params = mapOf("rows" to rows, "cols" to cols, "shaded" to shaded, "total" to total),
+                    params = mapOf("rows" to c.rows, "cols" to c.cols, "shaded" to c.shaded),
                     promptKey = "geo.q.gridFrac",
-                    promptVars = mapOf("shaded" to shaded, "total" to total),
-                    ans = ans,
-                    step = 10,
-                    suffix = "%",
+                    promptVars = mapOf("shaded" to c.shaded, "total" to total),
+                    answer = "${c.pct}%",
+                    options = makeOpts(c.pct, 15, "%"),
                     tipKey = "geo.tip.gridFrac",
-                    tipVars = mapOf("shaded" to shaded, "total" to total, "ans" to ans),
+                    tipVars = mapOf("shaded" to c.shaded, "total" to total, "ans" to c.pct),
+                    expectedDisplay = "${c.pct}%",
                 )
             }
 
             GeoKind.EXT_ANG -> {
-                val a = GameUtil.rnd(25, 80)
-                val b = GameUtil.rnd(25, 80)
+                val a = GameUtil.rnd(4, 7) * 10
+                val b = GameUtil.rnd(3, 6) * 10
                 val ans = a + b
-                mk(
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("a" to a, "b" to b),
                     promptKey = "geo.q.extAng",
                     promptVars = mapOf("a" to a, "b" to b),
-                    ans = ans,
-                    step = 10,
-                    suffix = "°",
+                    answer = "${ans}°",
+                    options = makeOpts(ans, 10, "°"),
                     tipKey = "geo.tip.extAng",
                     tipVars = mapOf("a" to a, "b" to b, "ans" to ans),
+                    expectedDisplay = "${ans}°",
                 )
             }
 
             GeoKind.ISO_ANG -> {
-                val v = GameUtil.rnd(15, 70) * 2
-                val rem = 180 - v
-                val ans = rem / 2
-                mk(
+                val v = GameUtil.pick(listOf(40, 50, 60, 70, 80, 100))
+                val ans = (180 - v) / 2
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("v" to v),
                     promptKey = "geo.q.isoAng",
                     promptVars = mapOf("v" to v),
-                    ans = ans,
-                    step = 5,
-                    suffix = "°",
+                    answer = "${ans}°",
+                    options = makeOpts(ans, 10, "°"),
                     tipKey = "geo.tip.isoAng",
-                    tipVars = mapOf("v" to v, "rem" to rem, "ans" to ans),
+                    tipVars = mapOf("v" to v, "rem" to (180 - v), "ans" to ans),
+                    expectedDisplay = "${ans}°",
                 )
             }
 
             GeoKind.PAR_ANG -> {
-                val a = GameUtil.rnd(35, 75)
-                val isAlt = GameUtil.pick(listOf(true, false))
-                val relFlag = if (isAlt) 1 else 0
-                if (isAlt) {
-                    mk(
-                        kind = kind,
-                        params = mapOf("a" to a, "isAlt" to relFlag),
-                        promptKey = "geo.q.parAlt",
-                        promptVars = mapOf("a" to a),
-                        ans = a,
-                        step = 10,
-                        suffix = "°",
-                        tipKey = "geo.tip.parAlt",
-                        tipVars = mapOf("a" to a),
-                    )
-                } else {
-                    val ans = 180 - a
-                    mk(
-                        kind = kind,
-                        params = mapOf("a" to a, "isAlt" to relFlag),
-                        promptKey = "geo.q.parCo",
-                        promptVars = mapOf("a" to a),
-                        ans = ans,
-                        step = 10,
-                        suffix = "°",
-                        tipKey = "geo.tip.parCo",
-                        tipVars = mapOf("a" to a, "ans" to ans),
-                    )
-                }
+                val a = GameUtil.pick(listOf(50, 60, 65, 70, 75, 110, 120, 130))
+                val isAlt = Random.nextBoolean()
+                val ans = if (isAlt) a else 180 - a
+                GeoQuestion(
+                    kind = kind,
+                    params = mapOf("a" to a, "isAlt" to (if (isAlt) 1 else 0)),
+                    promptKey = if (isAlt) "geo.q.parAlt" else "geo.q.parCo",
+                    promptVars = mapOf("a" to a),
+                    answer = "${ans}°",
+                    options = makeOpts(ans, 15, "°"),
+                    tipKey = if (isAlt) "geo.tip.parAlt" else "geo.tip.parCo",
+                    tipVars = mapOf("a" to a, "ans" to ans),
+                    expectedDisplay = "${ans}°",
+                )
             }
 
             GeoKind.FRAME -> {
-                val w = GameUtil.rnd(3, 8)
-                val h = GameUtil.rnd(3, 7)
-                val bigW = w + GameUtil.rnd(2, 5)
-                val bigH = h + GameUtil.rnd(2, 5)
-                val big = bigW * bigH
+                val W = GameUtil.rnd(7, 11)
+                val H = GameUtil.rnd(6, 9)
+                val w = GameUtil.rnd(2, 4)
+                val h = GameUtil.rnd(2, 4)
+                val big = W * H
                 val small = w * h
                 val ans = big - small
-                mk(
+                GeoQuestion(
                     kind = kind,
-                    params = mapOf("W" to bigW, "H" to bigH, "w" to w, "h" to h),
+                    params = mapOf("W" to W, "H" to H, "w" to w, "h" to h),
                     promptKey = "geo.q.frame",
-                    promptVars = mapOf("W" to bigW, "H" to bigH, "w" to w, "h" to h),
-                    ans = ans,
-                    step = 4,
-                    suffix = "",
+                    promptVars = mapOf("W" to W, "H" to H, "w" to w, "h" to h),
+                    answer = "$ans",
+                    options = makeOpts(ans, small),
                     tipKey = "geo.tip.frame",
-                    tipVars = mapOf("W" to bigW, "H" to bigH, "w" to w, "h" to h, "big" to big, "small" to small, "ans" to ans),
+                    tipVars = mapOf("W" to W, "H" to H, "w" to w, "h" to h, "big" to big, "small" to small, "ans" to ans),
+                    expectedDisplay = "$ans",
                 )
             }
 
             GeoKind.PYTH -> {
-                val (a, b, c) = GameUtil.pick(pythTriples)
-                mk(
+                val triples = listOf(
+                    intArrayOf(3, 4, 5),
+                    intArrayOf(6, 8, 10),
+                    intArrayOf(5, 12, 13),
+                    intArrayOf(8, 15, 17),
+                    intArrayOf(9, 12, 15),
+                )
+                val t = GameUtil.pick(triples)
+                val a = t[0]
+                val b = t[1]
+                val c = t[2]
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("a" to a, "b" to b, "c" to c),
                     promptKey = "geo.q.pyth",
                     promptVars = mapOf("a" to a, "b" to b),
-                    ans = c,
-                    step = 2,
-                    suffix = "",
+                    answer = "$c",
+                    options = makeOpts(c, 2),
                     tipKey = "geo.tip.pyth",
-                    tipVars = mapOf("a" to a, "b" to b, "a2" to a * a, "b2" to b * b, "c2" to c * c, "ans" to c),
+                    tipVars = mapOf("a" to a, "b" to b, "a2" to (a * a), "b2" to (b * b), "c2" to (c * c), "ans" to c),
+                    expectedDisplay = "$c",
                 )
             }
 
             GeoKind.INSCRIBED_TRI -> {
-                val w = GameUtil.rnd(3, 8) * 2
-                val h = GameUtil.rnd(4, 10)
-                val area = w * h
-                val ans = area / 2
-                mk(
+                val w = GameUtil.rnd(3, 7) * 2
+                val h = GameUtil.rnd(4, 9)
+                val rectArea = w * h
+                val ans = rectArea / 2
+                GeoQuestion(
                     kind = kind,
                     params = mapOf("w" to w, "h" to h),
                     promptKey = "geo.q.inscribedTri",
                     promptVars = mapOf("w" to w, "h" to h),
-                    ans = ans,
-                    step = h,
-                    suffix = "",
+                    answer = "$ans",
+                    options = makeOpts(ans, w),
                     tipKey = "geo.tip.inscribedTri",
-                    tipVars = mapOf("w" to w, "h" to h, "area" to area, "ans" to ans),
+                    tipVars = mapOf("w" to w, "h" to h, "area" to rectArea, "ans" to ans),
+                    expectedDisplay = "$ans",
                 )
             }
 
             GeoKind.CIRCLE_SQ -> {
-                val r = GameUtil.rnd(2, 9)
-                val s = 2 * r
-                val ans = r * r
-                mk(
+                val r = GameUtil.rnd(2, 7)
+                val s = r * 2
+                val r2 = r * r
+                val ans = "${r2}π"
+                val opts = GameUtil.shuffle(
+                    linkedSetOf(
+                        "${r2}π",
+                        "${s * s}π",
+                        "${s}π",
+                        "${r}π",
+                        "${2 * r2}π",
+                    ).take(4).toList()
+                )
+                GeoQuestion(
                     kind = kind,
-                    params = mapOf("r" to r, "s" to s),
+                    params = mapOf("s" to s, "r" to r),
                     promptKey = "geo.q.circleSq",
                     promptVars = mapOf("s" to s),
-                    ans = ans,
-                    step = r,
-                    suffix = "π",
+                    answer = ans,
+                    options = opts,
                     tipKey = "geo.tip.circleSq",
-                    tipVars = mapOf("s" to s, "r" to r, "ans" to ans),
+                    tipVars = mapOf("s" to s, "r" to r, "ans" to r2),
+                    expectedDisplay = ans,
                 )
             }
         }
     }
 }
 
-/* ---------- 4. Power Trick ---------- */
-
+/* ---------- 12. Power Trick (حيل القوى) ---------- */
 data class PowerCheck(
     val type: String,
     val expected: String,
     val base: Int = 0,
     val exp: Int = 0,
-    val mod: Int = 1,
-    val divisor: Int = 1,
+    val mod: Int = 0,
+    val divisor: Int = 0,
 )
 
 data class PowerQuestion(
@@ -938,108 +939,77 @@ data class PowerQuestion(
 }
 
 object PowerGenerator {
-    private fun sup(b: Int, e: Int): String = "$b^$e"
+    private fun makeOpts(ans: Int, step: Int): List<String> =
+        GameUtil.numOpts(ans, step).map { "$it" }
 
-    private fun modPow(b: Int, e: Int, m: Int): Int {
-        var r = 1 % m
-        var x = b % m
-        var p = e
-        while (p > 0) {
-            if ((p and 1) == 1) r = (r * x) % m
-            x = (x * x) % m
-            p = p shr 1
+    private fun powOpts(base: Int, exp: Int): List<String> {
+        val set = linkedSetOf("$base^$exp")
+        for (d in listOf(1, -1, 2, -2, 3, -3, exp)) {
+            if (set.size >= 4) break
+            val e = exp + d
+            if (e > 0) set.add("$base^$e")
         }
-        return r
+        var extra = 1
+        while (set.size < 4) {
+            set.add("$base^${exp + extra + 3}")
+            extra++
+        }
+        return GameUtil.shuffle(set.toList())
     }
 
-    private fun expOpts(b: Int, e: Int, traps: List<Int>): List<String> {
-        val s = linkedSetOf(e)
-        for (v in traps) {
-            if (s.size < 4 && v >= 1) s.add(v)
-        }
-        for (o in GameUtil.shuffle(listOf(1, -1, 2, -2, 3, -3, 4, -4))) {
-            if (s.size >= 4) break
-            if (e + o >= 1) s.add(e + o)
-        }
-        var k = 1
-        while (s.size < 4) {
-            if (e + k >= 1) s.add(e + k)
-            k++
-        }
-        return GameUtil.shuffle(s.toList()).map { sup(b, it) }
-    }
-
-    private fun pickFrom(ans: Int, pool: List<Int>): List<String> {
-        val distractors = GameUtil.shuffle(pool.filter { it != ans }).take(3)
-        return GameUtil.shuffle(listOf(ans) + distractors).map { it.toString() }
-    }
-
-    private fun digitSum(n: Int): Int {
-        var s = 0
-        var x = n
-        while (x > 0) {
-            s += x % 10
-            x /= 10
-        }
-        return s
-    }
-
-    private fun valQ(
-        expr: String,
-        promptKey: String,
-        promptVars: Map<String, Any>,
-        ans: Int,
-        step: Int,
-        tipKey: String,
-        tipVars: Map<String, Any>,
-    ): PowerQuestion = PowerQuestion(
-        expr = expr,
-        promptKey = promptKey,
-        promptVars = promptVars,
-        answer = ans.toString(),
-        options = GameUtil.numOpts(ans, step).map { it.toString() },
-        tipKey = tipKey,
-        tipVars = tipVars,
-        check = PowerCheck(type = "val", expected = ans.toString()),
-    )
-
-    /** Generates one GAT powers, roots, or divisibility shortcut puzzle at skill `sk` (1..14). */
     fun generate(sk: Double): PowerQuestion {
         val kind = when {
-            sk < 4 -> GameUtil.pick(listOf("sq", "sqrt", "sq_sum"))
-            sk < 7 -> GameUtil.pick(listOf("exp_law", "div"))
-            sk < 10 -> GameUtil.pick(listOf("diff_sq", "add_pow", "root_simp"))
+            sk < 4.0 -> GameUtil.pick(listOf("sq", "sqrt", "sq_sum"))
+            sk < 7.0 -> GameUtil.pick(listOf("exp_law", "div"))
+            sk < 10.0 -> GameUtil.pick(listOf("diff_sq", "add_pow", "root_simp"))
             else -> GameUtil.pick(listOf("units", "factor_pow", "mod_rem", "sq_id"))
         }
 
         return when (kind) {
             "sq" -> {
-                val n = GameUtil.rnd(2, 12)
+                val n = GameUtil.rnd(4, 15)
                 val ans = n * n
-                valQ(sup(n, 2), "power.q.eval", emptyMap(), ans, n, "power.tip.sq", mapOf("n" to n, "ans" to ans))
+                PowerQuestion(
+                    expr = "${n}²",
+                    promptKey = "power.q.eval",
+                    promptVars = emptyMap(),
+                    answer = "$ans",
+                    options = makeOpts(ans, n),
+                    tipKey = "power.tip.sq",
+                    tipVars = mapOf("n" to n, "ans" to ans),
+                    check = PowerCheck(type = "int", expected = "$ans"),
+                )
             }
 
             "sqrt" -> {
-                val n = GameUtil.rnd(2, 12)
+                val n = GameUtil.rnd(4, 15)
                 val sq = n * n
-                valQ("√$sq", "power.q.eval", emptyMap(), n, 2, "power.tip.sqrt", mapOf("sq" to sq, "n" to n))
+                PowerQuestion(
+                    expr = "√$sq",
+                    promptKey = "power.q.eval",
+                    promptVars = emptyMap(),
+                    answer = "$n",
+                    options = makeOpts(n, 2),
+                    tipKey = "power.tip.sqrt",
+                    tipVars = mapOf("sq" to sq, "n" to n),
+                    check = PowerCheck(type = "int", expected = "$n"),
+                )
             }
 
             "sq_sum" -> {
-                if (Random.nextDouble() < 0.5) {
+                if (Random.nextBoolean()) {
                     val a = GameUtil.rnd(2, 7)
                     val b = GameUtil.rnd(2, 7)
-                    val a2 = a * a
-                    val b2 = b * b
-                    val ans = a2 + b2
-                    valQ(
-                        "${sup(a, 2)} + ${sup(b, 2)}",
-                        "power.q.eval",
-                        emptyMap(),
-                        ans,
-                        3,
-                        "power.tip.sqSum",
-                        mapOf("a" to a, "b" to b, "a2" to a2, "b2" to b2, "ans" to ans),
+                    val ans = a * a + b * b
+                    PowerQuestion(
+                        expr = "${a}² + ${b}²",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$ans",
+                        options = makeOpts(ans, maxOf(2, a + b)),
+                        tipKey = "power.tip.sqSum",
+                        tipVars = mapOf("a" to a, "b" to b, "a2" to (a * a), "b2" to (b * b), "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 } else {
                     val a = GameUtil.rnd(2, 9)
@@ -1047,266 +1017,303 @@ object PowerGenerator {
                     val a2 = a * a
                     val b2 = b * b
                     val ans = a + b
-                    valQ(
-                        "√$a2 + √$b2",
-                        "power.q.eval",
-                        emptyMap(),
-                        ans,
-                        2,
-                        "power.tip.sqrtSum",
-                        mapOf("a2" to a2, "b2" to b2, "a" to a, "b" to b, "ans" to ans),
+                    PowerQuestion(
+                        expr = "√$a2 + √$b2",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$ans",
+                        options = makeOpts(ans, 2),
+                        tipKey = "power.tip.sqrtSum",
+                        tipVars = mapOf("a2" to a2, "b2" to b2, "a" to a, "b" to b, "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 }
             }
 
             "exp_law" -> {
-                val b = GameUtil.pick(listOf(2, 3, 5, 7))
-                if (Random.nextDouble() < 0.5) {
+                val base = GameUtil.pick(listOf(2, 3, 5, 7, 10))
+                if (Random.nextBoolean()) {
                     val a = GameUtil.rnd(2, 6)
-                    val c = GameUtil.rnd(2, 5)
-                    val e = a + c
-                    val ans = sup(b, e)
+                    val b = GameUtil.rnd(2, 6)
+                    val e = a + b
+                    val ans = "$base^$e"
                     PowerQuestion(
-                        expr = "${sup(b, a)} × ${sup(b, c)}",
+                        expr = "$base^$a × $base^$b",
                         promptKey = "power.q.simplify",
                         promptVars = emptyMap(),
                         answer = ans,
-                        options = expOpts(b, e, listOf(a * c, abs(a - c))),
+                        options = powOpts(base, e),
                         tipKey = "power.tip.expMul",
-                        tipVars = mapOf("b" to b, "a" to a, "c" to c, "e" to e),
-                        check = PowerCheck(type = "val", expected = ans),
+                        tipVars = mapOf("b" to base, "a" to a, "c" to b, "e" to e),
+                        check = PowerCheck(type = "pow", expected = ans, base = base, exp = e),
                     )
                 } else {
-                    val c = GameUtil.rnd(2, 5)
+                    val b = GameUtil.rnd(2, 5)
                     val e = GameUtil.rnd(2, 6)
-                    val a = c + e
-                    val ans = sup(b, e)
+                    val a = b + e
+                    val ans = "$base^$e"
                     PowerQuestion(
-                        expr = "${sup(b, a)} ÷ ${sup(b, c)}",
+                        expr = "$base^$a ÷ $base^$b",
                         promptKey = "power.q.simplify",
                         promptVars = emptyMap(),
                         answer = ans,
-                        options = expOpts(b, e, listOf(a + c, a / c)),
+                        options = powOpts(base, e),
                         tipKey = "power.tip.expDiv",
-                        tipVars = mapOf("b" to b, "a" to a, "c" to c, "e" to e),
-                        check = PowerCheck(type = "val", expected = ans),
+                        tipVars = mapOf("b" to base, "a" to a, "c" to b, "e" to e),
+                        check = PowerCheck(type = "pow", expected = ans, base = base, exp = e),
                     )
                 }
             }
 
             "div" -> {
                 val d = GameUtil.pick(listOf(3, 4, 9))
-                val ans = when (d) {
-                    9 -> GameUtil.rnd(12, 99) * 9
-                    4 -> GameUtil.rnd(26, 249) * 4
-                    else -> GameUtil.rnd(34, 330) * 3
+                val k = GameUtil.rnd(18, 85)
+                val good = k * d
+                val wrongs = mutableSetOf<Int>()
+                var offset = 1
+                while (wrongs.size < 3) {
+                    val cand = good + offset
+                    if (cand % d != 0) wrongs.add(cand)
+                    offset = if (offset > 0) -offset else -offset + 1
                 }
-                val offs = GameUtil.shuffle(
-                    listOf(1, -1, 2, -2, 4, -4, 5, -5, 7, -7, 8, -8, 10, -10, 11, -11),
-                ).filter { it % d != 0 }
-                val opts = mutableListOf(ans)
-                for (o in offs) {
-                    if (opts.size >= 4) break
-                    val v = ans + o
-                    if (v > 0 && v % d != 0 && v !in opts) opts.add(v)
-                }
+                val opts = GameUtil.shuffle((listOf(good) + wrongs).map { "$it" })
+                val digitSum = good.toString().sumOf { it.digitToInt() }
                 val tipKey = when (d) {
+                    3 -> "power.tip.div3"
                     9 -> "power.tip.div9"
-                    4 -> "power.tip.div4"
-                    else -> "power.tip.div3"
-                }
-                val tipVars: Map<String, Any> = if (d == 4) {
-                    mapOf("ans" to ans, "last2" to (ans % 100).toString().padStart(2, '0'))
-                } else {
-                    mapOf("ans" to ans, "dsum" to digitSum(ans))
+                    else -> "power.tip.div4"
                 }
                 PowerQuestion(
                     expr = "÷ $d",
                     promptKey = "power.q.div",
                     promptVars = mapOf("d" to d),
-                    answer = ans.toString(),
-                    options = GameUtil.shuffle(opts).map { it.toString() },
+                    answer = "$good",
+                    options = opts,
                     tipKey = tipKey,
-                    tipVars = tipVars,
-                    check = PowerCheck(type = "div", expected = ans.toString(), divisor = d),
+                    tipVars = mapOf("ans" to good, "dsum" to digitSum, "last2" to (good % 100)),
+                    check = PowerCheck(type = "div", expected = "$good", divisor = d),
                 )
             }
 
             "diff_sq" -> {
-                val d = GameUtil.pick(listOf(1, 2))
-                val b = GameUtil.rnd(8, 25)
-                val a = b + d
+                val pairs = listOf(
+                    15 to 14,
+                    21 to 19,
+                    25 to 24,
+                    31 to 29,
+                    50 to 49,
+                    13 to 7,
+                    17 to 13,
+                )
+                val (a, b) = GameUtil.pick(pairs)
                 val ans = (a - b) * (a + b)
-                valQ(
-                    "${sup(a, 2)} − ${sup(b, 2)}",
-                    "power.q.eval",
-                    emptyMap(),
-                    ans,
-                    if (d == 1) 2 else 4,
-                    "power.tip.diffSq",
-                    mapOf("a" to a, "b" to b, "diff" to d, "sum" to (a + b), "ans" to ans),
+                PowerQuestion(
+                    expr = "${a}² − ${b}²",
+                    promptKey = "power.q.eval",
+                    promptVars = emptyMap(),
+                    answer = "$ans",
+                    options = makeOpts(ans, maxOf(4, a - b + 2)),
+                    tipKey = "power.tip.diffSq",
+                    tipVars = mapOf("a" to a, "b" to b, "diff" to (a - b), "sum" to (a + b), "ans" to ans),
+                    check = PowerCheck(type = "int", expected = "$ans"),
                 )
             }
 
             "add_pow" -> {
-                val n = GameUtil.rnd(3, 12)
+                val n = GameUtil.rnd(3, 9)
                 val e = n + 1
-                val ans = sup(2, e)
+                val ans = "2^$e"
+                val opts = GameUtil.shuffle(
+                    linkedSetOf(
+                        "2^$e",
+                        "2^${2 * n}",
+                        "4^$n",
+                        "2^$n",
+                        "2^${n + 2}",
+                    ).take(4).toList()
+                )
                 PowerQuestion(
-                    expr = "${sup(2, n)} + ${sup(2, n)}",
+                    expr = "2^$n + 2^$n",
                     promptKey = "power.q.simplify",
                     promptVars = emptyMap(),
                     answer = ans,
-                    options = expOpts(2, e, listOf(2 * n, n)),
+                    options = opts,
                     tipKey = "power.tip.addPow",
                     tipVars = mapOf("n" to n, "e" to e),
-                    check = PowerCheck(type = "val", expected = ans),
+                    check = PowerCheck(type = "pow", expected = ans, base = 2, exp = e),
                 )
             }
 
             "root_simp" -> {
-                if (Random.nextDouble() < 0.5) {
-                    val k = GameUtil.rnd(2, 9)
-                    val m = GameUtil.pick(listOf(2, 3, 5, 7))
-                    val k2 = k * k
-                    val rad = k2 * m
-                    valQ(
-                        "√$rad ÷ √$m",
-                        "power.q.eval",
-                        emptyMap(),
-                        k,
-                        2,
-                        "power.tip.rootDiv",
-                        mapOf("rad" to rad, "m" to m, "k2" to k2, "ans" to k),
+                if (Random.nextBoolean()) {
+                    val m = GameUtil.pick(listOf(2, 3, 5))
+                    val k = GameUtil.rnd(3, 8)
+                    val rad = m * k * k
+                    PowerQuestion(
+                        expr = "√$rad ÷ √$m",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$k",
+                        options = makeOpts(k, 2),
+                        tipKey = "power.tip.rootDiv",
+                        tipVars = mapOf("rad" to rad, "m" to m, "k2" to (k * k), "ans" to k),
+                        check = PowerCheck(type = "int", expected = "$k"),
                     )
                 } else {
-                    val a = GameUtil.rnd(2, 8)
-                    val b = GameUtil.rnd(2, 8)
+                    val a = GameUtil.rnd(3, 7)
+                    val b = GameUtil.rnd(2, 6)
                     val a2 = a * a
                     val b2 = b * b
                     val ans = a * b
-                    valQ(
-                        "√($a2 × $b2)",
-                        "power.q.eval",
-                        emptyMap(),
-                        ans,
-                        a,
-                        "power.tip.rootMul",
-                        mapOf("a2" to a2, "b2" to b2, "a" to a, "b" to b, "ans" to ans),
+                    PowerQuestion(
+                        expr = "√($a2 × $b2)",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$ans",
+                        options = makeOpts(ans, a),
+                        tipKey = "power.tip.rootMul",
+                        tipVars = mapOf("a2" to a2, "b2" to b2, "a" to a, "b" to b, "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 }
             }
 
             "units" -> {
-                val b = GameUtil.pick(listOf(2, 3, 4, 7, 8, 9))
-                val e = GameUtil.rnd(12, 49)
-                val ans = modPow(b, e, 10)
-                val cyc = if (b == 4 || b == 9) 2 else 4
-                val rem = ((e - 1) % cyc) + 1
+                data class UnitsCase(val base: Int, val exp: Int, val cycleLen: Int, val rem: Int, val digit: Int)
+                val cases = listOf(
+                    UnitsCase(2, 13, 4, 1, 2),
+                    UnitsCase(2, 14, 4, 2, 4),
+                    UnitsCase(2, 15, 4, 3, 8),
+                    UnitsCase(2, 16, 4, 4, 6),
+                    UnitsCase(3, 13, 4, 1, 3),
+                    UnitsCase(3, 14, 4, 2, 9),
+                    UnitsCase(3, 15, 4, 3, 7),
+                    UnitsCase(7, 10, 4, 2, 9),
+                    UnitsCase(5, 23, 1, 1, 5),
+                    UnitsCase(6, 19, 1, 1, 6),
+                )
+                val c = GameUtil.pick(cases)
+                val opts = GameUtil.shuffle(
+                    linkedSetOf(c.digit, (c.digit + 2) % 10, (c.digit + 4) % 10, (c.digit + 6) % 10)
+                        .map { "$it" }
+                )
                 PowerQuestion(
-                    expr = sup(b, e),
+                    expr = "${c.base}^${c.exp}",
                     promptKey = "power.q.units",
                     promptVars = emptyMap(),
-                    answer = ans.toString(),
-                    options = pickFrom(ans, (1..9).toList()),
+                    answer = "${c.digit}",
+                    options = opts,
                     tipKey = "power.tip.units",
-                    tipVars = mapOf("cyc" to cyc, "b" to b, "rem" to rem, "ans" to ans),
-                    check = PowerCheck(type = "modpow", expected = ans.toString(), base = b, exp = e, mod = 10),
+                    tipVars = mapOf("b" to c.base, "e" to c.exp, "cyc" to c.cycleLen, "rem" to c.rem, "ans" to c.digit),
+                    check = PowerCheck(type = "units", expected = "${c.digit}", base = c.base, exp = c.exp),
                 )
             }
 
             "factor_pow" -> {
-                if (Random.nextDouble() < 0.5) {
-                    val n = GameUtil.rnd(5, 14)
-                    val k = GameUtil.pick(listOf(1, 2, 3))
-                    val nk = n - k
-                    val e = k + 1
-                    val ans = 2.0.pow(e).toInt()
-                    valQ(
-                        "(${sup(2, n)} + ${sup(2, n)}) ÷ ${sup(2, nk)}",
-                        "power.q.eval",
-                        emptyMap(),
-                        ans,
-                        2,
-                        "power.tip.factor2",
-                        mapOf("n" to n, "n1" to (n + 1), "nk" to nk, "e" to e, "ans" to ans),
+                if (Random.nextBoolean()) {
+                    val n = GameUtil.rnd(4, 9)
+                    val k = GameUtil.rnd(1, 2)
+                    val e = 1 + k
+                    val ans = (1 shl e)
+                    PowerQuestion(
+                        expr = "(2^$n + 2^$n) ÷ 2^${n - k}",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$ans",
+                        options = GameUtil.shuffle(listOf("2", "4", "8", "16")),
+                        tipKey = "power.tip.factor2",
+                        tipVars = mapOf("n" to n, "n1" to (n + 1), "nk" to (n - k), "e" to e, "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 } else {
-                    val n = GameUtil.rnd(5, 12)
-                    val k = GameUtil.pick(listOf(1, 2))
-                    val nk = n - k
-                    val e = k + 1
-                    val ans = 3.0.pow(e).toInt()
-                    valQ(
-                        "(${sup(3, n)} + ${sup(3, n)} + ${sup(3, n)}) ÷ ${sup(3, nk)}",
-                        "power.q.eval",
-                        emptyMap(),
-                        ans,
-                        3,
-                        "power.tip.factor3",
-                        mapOf("n" to n, "n1" to (n + 1), "nk" to nk, "e" to e, "ans" to ans),
+                    val n = GameUtil.rnd(4, 8)
+                    val ans = 9
+                    PowerQuestion(
+                        expr = "(3^$n + 3^$n + 3^$n) ÷ 3^${n - 1}",
+                        promptKey = "power.q.eval",
+                        promptVars = emptyMap(),
+                        answer = "$ans",
+                        options = GameUtil.shuffle(listOf("3", "6", "9", "27")),
+                        tipKey = "power.tip.factor3",
+                        tipVars = mapOf("n" to n, "n1" to (n + 1), "nk" to (n - 1), "e" to 2, "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 }
             }
 
             "mod_rem" -> {
-                if (Random.nextDouble() < 0.5) {
-                    val m = if (Random.nextDouble() < 0.5) 5 else GameUtil.pick(listOf(4, 5, 7, 9))
-                    val b = if (m == 5 && Random.nextDouble() < 0.5) {
-                        GameUtil.pick(listOf(2, 3, 7, 8))
-                    } else {
-                        m * GameUtil.rnd(1, 2) + GameUtil.pick(listOf(1, m - 1))
-                    }
-                    val e = GameUtil.rnd(4, 15)
-                    val ans = modPow(b, e, m)
-                    val r = b % m
-                    val pool = (0 until m).toList()
+                if (Random.nextBoolean()) {
+                    data class ModPowCase(val b: Int, val e: Int, val m: Int, val r: Int, val ans: Int)
+                    val cases = listOf(
+                        ModPowCase(11, 8, 10, 1, 1),
+                        ModPowCase(9, 6, 8, 1, 1),
+                        ModPowCase(7, 9, 6, 1, 1),
+                        ModPowCase(6, 5, 5, 1, 1),
+                        ModPowCase(8, 4, 7, 1, 1),
+                        ModPowCase(9, 5, 10, 9, 9),
+                    )
+                    val c = GameUtil.pick(cases)
+                    val opts = GameUtil.shuffle(
+                        (linkedSetOf(c.ans, 0, (c.ans + 1) % c.m, (c.ans + 2) % c.m, c.m - 1) + (0 until c.m))
+                            .take(4)
+                            .map { "$it" }
+                    )
                     PowerQuestion(
-                        expr = sup(b, e),
+                        expr = "${c.b}^${c.e} mod ${c.m}",
                         promptKey = "power.q.mod",
-                        promptVars = mapOf("m" to m),
-                        answer = ans.toString(),
-                        options = pickFrom(ans, pool),
+                        promptVars = mapOf("m" to c.m),
+                        answer = "${c.ans}",
+                        options = opts,
                         tipKey = "power.tip.modPow",
-                        tipVars = mapOf("m" to m, "b" to b, "r" to r, "e" to e, "ans" to ans),
-                        check = PowerCheck(type = "modpow", expected = ans.toString(), base = b, exp = e, mod = m),
+                        tipVars = mapOf("b" to c.b, "e" to c.e, "m" to c.m, "r" to c.r, "ans" to c.ans),
+                        check = PowerCheck(type = "mod", expected = "${c.ans}", base = c.b, exp = c.e, mod = c.m),
                     )
                 } else {
-                    val m = GameUtil.pick(listOf(4, 5, 7, 9))
-                    val a = GameUtil.rnd(10, 25) * m + GameUtil.rnd(1, m - 1)
-                    val b = GameUtil.rnd(10, 25) * m + GameUtil.rnd(1, m - 1)
-                    val ra = a % m
-                    val rb = b % m
-                    val prod = ra * rb
-                    val ans = prod % m
-                    val pool = (0 until m).toList()
+                    val m = GameUtil.pick(listOf(5, 7, 9, 10))
+                    val ra = GameUtil.rnd(1, minOf(4, m - 1))
+                    val rb = GameUtil.rnd(1, minOf(4, m - 1))
+                    val a = m * GameUtil.rnd(3, 7) + ra
+                    val b = m * GameUtil.rnd(3, 7) + rb
+                    val ans = (ra * rb) % m
+                    val opts = GameUtil.shuffle(
+                        linkedSetOf(ans, (ans + 1) % m, (ans + 2) % m, (ans + 3) % m, 0)
+                            .take(4)
+                            .map { "$it" }
+                    )
                     PowerQuestion(
-                        expr = "$a × $b",
+                        expr = "($a × $b) mod $m",
                         promptKey = "power.q.mod",
                         promptVars = mapOf("m" to m),
-                        answer = ans.toString(),
-                        options = pickFrom(ans, pool),
+                        answer = "$ans",
+                        options = opts,
                         tipKey = "power.tip.mulMod",
-                        tipVars = mapOf("m" to m, "ra" to ra, "rb" to rb, "prod" to prod, "ans" to ans),
-                        check = PowerCheck(type = "mulmod", expected = ans.toString(), base = a, exp = b, mod = m),
+                        tipVars = mapOf("a" to a, "b" to b, "m" to m, "ra" to ra, "rb" to rb, "prod" to (ra * rb), "ans" to ans),
+                        check = PowerCheck(type = "int", expected = "$ans"),
                     )
                 }
             }
 
             else -> {
-                // sq_id
-                val s = GameUtil.pick(listOf(20, 30, 40, 50))
-                val b = GameUtil.rnd(2, 9)
-                val a = s - b
+                val pairs = listOf(
+                    7 to 3,
+                    6 to 4,
+                    8 to 2,
+                    12 to 8,
+                    15 to 5,
+                    17 to 3,
+                )
+                val (a, b) = GameUtil.pick(pairs)
+                val s = a + b
                 val ans = s * s
-                valQ(
-                    "${sup(a, 2)} + 2×$a×$b + ${sup(b, 2)}",
-                    "power.q.eval",
-                    emptyMap(),
-                    ans,
-                    10,
-                    "power.tip.sqId",
-                    mapOf("a" to a, "b" to b, "s" to s, "ans" to ans),
+                PowerQuestion(
+                    expr = "${a}² + 2×$a×$b + ${b}²",
+                    promptKey = "power.q.eval",
+                    promptVars = emptyMap(),
+                    answer = "$ans",
+                    options = makeOpts(ans, 20),
+                    tipKey = "power.tip.sqId",
+                    tipVars = mapOf("a" to a, "b" to b, "s" to s, "ans" to ans),
+                    check = PowerCheck(type = "int", expected = "$ans"),
                 )
             }
         }
