@@ -189,7 +189,7 @@ export default {
   'ratio.say': '🥧 Calculate fast!',
   'ratio.q.pctOf': 'What is {p}% of {w}?',
   'ratio.q.avg3': 'Find the average of {a}, {b}, and {c}.',
-  'ratio.q.discount': 'Price is {w} after a {p}% discount — what do you pay?',
+  'ratio.q.discount': 'Price is {w} with a {p}% discount — what do you pay?',
   'ratio.q.split': 'Split {tot} in ratio {a} : {b}. What is the first share?',
   'ratio.q.whatPct': '{part} is what percent of {w}?',
   'ratio.q.prop': 'If {a} items cost {b}, how much do {c} cost?',
