@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,8 +51,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.example.core.AppLang
+import com.example.core.ReactPhase
 import com.example.core.StageState
+import com.example.games.SpeedKind
 import com.example.games.WordKind
+import com.example.i18n.Strings
 import com.example.ui.components.FeedbackMarkBadge
 import com.example.ui.theme.LocalBrainColors
 import com.example.ui.theme.mixWith
@@ -762,6 +766,158 @@ fun WordStage(
             tagPrefix = "word_opt",
             onOptionTap = onOptionTap,
         )
+    }
+}
+
+/* ---------- Speed Track ---------- */
+@Composable
+fun SpeedStage(
+    state: StageState.Speed,
+    lang: AppLang,
+    onOptionTap: (Int) -> Unit,
+) {
+    val colors = LocalBrainColors.current
+    val config = LocalConfiguration.current
+    val isCompactHeight = config.screenHeightDp < 480
+    val q = state.question
+    val options = if (q.kind == SpeedKind.MATCH) q.options.map { Strings.t(lang, it) } else q.options
+    val locked = q.kind == SpeedKind.FLASH && state.dotsVisible
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                when (q.kind) {
+                    SpeedKind.ARROWS -> Text(
+                        text = q.symbols.joinToString(" "),
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontSize = if (isCompactHeight) 30.sp else 40.sp,
+                            fontWeight = FontWeight.Black,
+                        ),
+                        color = colors.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    SpeedKind.MATCH -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(if (isCompactHeight) 6.dp else 10.dp),
+                    ) {
+                        q.previous?.let {
+                            Text(
+                                text = it,
+                                fontSize = if (isCompactHeight) 34.sp else 44.sp,
+                                color = colors.muted.copy(alpha = 0.45f),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Text(
+                            text = q.symbols.firstOrNull() ?: "",
+                            fontSize = if (isCompactHeight) 64.sp else 88.sp,
+                            fontWeight = FontWeight.Black,
+                            color = colors.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+
+                    SpeedKind.FLASH -> {
+                        if (state.dotsVisible) {
+                            BoxWithConstraints(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val side = min(maxWidth, maxHeight).coerceAtMost(300.dp)
+                                val dotSize = (side.value * 0.06f).dp.coerceAtLeast(8.dp)
+                                Box(modifier = Modifier.size(side)) {
+                                    for ((x, y) in q.dots) {
+                                        Box(
+                                            modifier = Modifier
+                                                .offset(
+                                                    x = side * x - dotSize / 2,
+                                                    y = side * y - dotSize / 2,
+                                                )
+                                                .size(dotSize)
+                                                .clip(CircleShape)
+                                                .background(colors.primary),
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "👀",
+                                fontSize = if (isCompactHeight) 40.sp else 52.sp,
+                                modifier = Modifier.alpha(0.35f),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+
+            OptionsGrid2x2(
+                options = options,
+                answerIndex = q.answerIndex,
+                selectedIndex = state.selectedIndex,
+                revealAnswer = state.revealAnswer,
+                tagPrefix = "speed_opt",
+                onOptionTap = if (locked) ({}) else onOptionTap,
+            )
+        }
+    }
+}
+
+@Composable
+fun ReactStage(
+    state: StageState.React,
+    lang: AppLang,
+    onReactTap: () -> Unit,
+) {
+    val colors = LocalBrainColors.current
+    val isCompactHeight = LocalConfiguration.current.screenHeightDp < 480
+    val label = when (state.phase) {
+        ReactPhase.WAIT -> Strings.t(lang, "react.wait")
+        ReactPhase.GO -> Strings.t(lang, "react.go")
+        ReactPhase.EARLY -> Strings.t(lang, "react.early")
+        ReactPhase.SLOW -> Strings.t(lang, "react.slow")
+        ReactPhase.HIT -> Strings.t(lang, "react.ms", mapOf("ms" to (state.reactMs ?: 0L)))
+    }
+    val padColor = if (state.phase == ReactPhase.GO || state.phase == ReactPhase.HIT) colors.success else colors.danger
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        val pad = min(maxWidth, maxHeight).coerceAtMost(380.dp)
+        Box(
+            modifier = Modifier
+                .size(pad)
+                .clip(RoundedCornerShape(28.dp))
+                .background(padColor)
+                .clickable(enabled = state.phase == ReactPhase.WAIT || state.phase == ReactPhase.GO) { onReactTap() }
+                .testTag("react_pad"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                color = colors.onStatus,
+                fontSize = when {
+                    state.phase == ReactPhase.GO -> if (isCompactHeight) 40.sp else 54.sp
+                    state.phase == ReactPhase.HIT -> if (isCompactHeight) 30.sp else 40.sp
+                    else -> if (isCompactHeight) 18.sp else 22.sp
+                },
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
     }
 }
 

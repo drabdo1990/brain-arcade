@@ -4,11 +4,13 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.games.ArrowGenerator
 import com.example.games.ClashGenerator
 import com.example.games.ClashQuestion
 import com.example.games.ClashRule
 import com.example.games.CompareGenerator
 import com.example.games.CompareQuestion
+import com.example.games.FlashGenerator
 import com.example.games.GameUtil
 import com.example.games.GeoGenerator
 import com.example.games.GeoQuestion
@@ -28,6 +30,10 @@ import com.example.games.PowerGenerator
 import com.example.games.PowerQuestion
 import com.example.games.RatioGenerator
 import com.example.games.RatioQuestion
+import com.example.games.ReactionRules
+import com.example.games.SpeedKind
+import com.example.games.SpeedMatchGenerator
+import com.example.games.SpeedQuestion
 import com.example.games.SynonymGenerator
 import com.example.games.WordQuestion
 import com.example.i18n.Strings
@@ -40,6 +46,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -174,7 +181,21 @@ sealed interface StageState {
         val selectedIndex: Int? = null,
         val revealAnswer: Boolean = false,
     ) : StageState
+
+    data class Speed(
+        val question: SpeedQuestion,
+        val selectedIndex: Int? = null,
+        val revealAnswer: Boolean = false,
+        val dotsVisible: Boolean = true,
+    ) : StageState
+
+    data class React(
+        val phase: ReactPhase,
+        val reactMs: Long? = null,
+    ) : StageState
 }
+
+enum class ReactPhase { WAIT, GO, EARLY, SLOW, HIT }
 
 data class RunUiState(
     val gameId: String,
@@ -231,6 +252,7 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
     private var memoryTapHandler: ((Int) -> Unit)? = null
     private var lightsTapHandler: ((Int) -> Unit)? = null
     private var catchTapHandler: ((Long) -> Unit)? = null
+    private var reactTapHandler: (() -> Unit)? = null
 
     private fun lang(): AppLang = _uiState.value.save.lang
     private fun tr(key: String, params: Map<String, Any> = emptyMap()): String = Strings.t(lang(), key, params)
@@ -381,6 +403,10 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
                 "opposite" -> runOppositeGame(token)
                 "oddword" -> runOddWordGame(token)
                 "synonym" -> runSynonymGame(token)
+                "arrows" -> runArrowGame(token)
+                "flash" -> runFlashGame(token)
+                "match" -> runMatchGame(token)
+                "react" -> runReactGame(token)
             }
         }
     }
@@ -422,6 +448,7 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
         memoryTapHandler = null
         lightsTapHandler = null
         catchTapHandler = null
+        reactTapHandler = null
 
         val curRun = _uiState.value.run
         if (restoreSkillIfActive && curRun != null && curRun.active) {
@@ -572,6 +599,7 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
         memoryTapHandler = null
         lightsTapHandler = null
         catchTapHandler = null
+        reactTapHandler = null
 
         val run = _uiState.value.run ?: return
         _uiState.update { st -> st.copy(run = st.run?.copy(active = false, tipText = null, tipIsFinal = false)) }
@@ -654,6 +682,10 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
 
     fun onCatchItemTapped(itemId: Long) {
         catchTapHandler?.invoke(itemId)
+    }
+
+    fun onReactTapped() {
+        reactTapHandler?.invoke()
     }
 
     /* ---------- Shared timed multiple-choice helper (matches kit/ask.js) ---------- */
@@ -1332,4 +1364,159 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
     /* ---------- Game 16: Synonym Match ---------- */
     private suspend fun runSynonymGame(token: Long) =
         runWordGame(token, "synonym", "synonym.round", "synonym.say", SynonymGenerator::generate)
+
+    /* ---------- Speed Track: shared 20-round timed loop ---------- */
+    private suspend fun runSpeedRounds(
+        token: Long,
+        gameId: String,
+        roundKey: String,
+        sayKey: String,
+        generate: (Double) -> SpeedQuestion,
+    ) {
+        val maxRounds = 20
+        for (n in 1..maxRounds) {
+            if (!isAlive(token)) return
+            setInfo(token, tr(roundKey, mapOf("n" to n, "max" to maxRounds)))
+            val sk = currentSkill(gameId)
+            val q = generate(sk)
+            say(token, tr(sayKey))
+            setStage(token, StageState.Speed(q))
+            val keepGoing = askTimedOption(
+                token = token,
+                answerIndex = q.answerIndex,
+                timeMs = q.timeMs,
+                yesMsg = tr("msg.yes"),
+                slowMsg = tr("msg.timesUp"),
+                noMsg = tr("msg.notQuite"),
+                holdOkMs = 550L,
+                holdNoMs = 1000L,
+            ) { sel ->
+                setStage(token, StageState.Speed(q, selectedIndex = sel, revealAnswer = true))
+            }
+            if (!keepGoing) return
+        }
+        if (isAlive(token)) finishRun(token)
+    }
+
+    /* ---------- Speed Track: Arrow Rush ---------- */
+    private suspend fun runArrowGame(token: Long) =
+        runSpeedRounds(token, "arrows", "arrows.round", "arrows.say") { ArrowGenerator.generate(it) }
+
+    /* ---------- Speed Track: Flash Count ---------- */
+    private suspend fun runFlashGame(token: Long) {
+        val maxRounds = 12
+        for (n in 1..maxRounds) {
+            if (!isAlive(token)) return
+            setInfo(token, tr("flash.round", mapOf("n" to n, "max" to maxRounds)))
+            val sk = currentSkill("flash")
+            val q = FlashGenerator.generate(sk)
+            say(token, tr("flash.say"))
+            setStage(token, StageState.Speed(q, dotsVisible = true))
+            delay(q.flashMs)
+            if (!isAlive(token)) return
+            setStage(token, StageState.Speed(q, dotsVisible = false))
+            val keepGoing = askTimedOption(
+                token = token,
+                answerIndex = q.answerIndex,
+                timeMs = q.timeMs,
+                yesMsg = tr("msg.yes"),
+                slowMsg = tr("msg.timesUp"),
+                noMsg = tr("msg.notQuite"),
+                holdOkMs = 550L,
+                holdNoMs = 1000L,
+            ) { sel ->
+                setStage(token, StageState.Speed(q, selectedIndex = sel, revealAnswer = true, dotsVisible = false))
+            }
+            if (!keepGoing) return
+        }
+        if (isAlive(token)) finishRun(token)
+    }
+
+    /* ---------- Speed Track: Speed Match ---------- */
+    private suspend fun runMatchGame(token: Long) {
+        var card = SpeedMatchGenerator.first(currentSkill("match"))
+        say(token, tr("match.first"))
+        setStage(
+            token,
+            StageState.Speed(
+                SpeedQuestion(
+                    kind = SpeedKind.MATCH,
+                    symbols = listOf(card),
+                    previous = null,
+                    dots = emptyList(),
+                    flashMs = 0L,
+                    options = emptyList(),
+                    answerIndex = 0,
+                    timeMs = 0L,
+                ),
+            ),
+        )
+        delay(1000L)
+        runSpeedRounds(token, "match", "match.round", "match.say") { sk ->
+            SpeedMatchGenerator.next(sk, card).also { card = it.symbols[0] }
+        }
+    }
+
+    /* ---------- Speed Track: Reaction Tap ---------- */
+    private suspend fun runReactGame(token: Long) {
+        val maxRounds = 8
+        for (n in 1..maxRounds) {
+            if (!isAlive(token)) return
+            setInfo(token, tr("react.round", mapOf("n" to n, "max" to maxRounds)))
+            val sk = currentSkill("react")
+            val window = ReactionRules.windowMs(sk)
+
+            val taps = CompletableDeferred<Long>()
+            var phase = ReactPhase.WAIT
+            var goAt = 0L
+            reactTapHandler = {
+                if (isAlive(token) && !taps.isCompleted) {
+                    taps.complete(
+                        if (phase == ReactPhase.WAIT) -1L else SystemClock.elapsedRealtime() - goAt,
+                    )
+                }
+            }
+
+            say(token, tr("react.wait"))
+            setStage(token, StageState.React(ReactPhase.WAIT))
+            _uiState.update { st -> st.copy(run = st.run?.copy(timerProgress = 1f, timerLow = false)) }
+            val early = withTimeoutOrNull(ReactionRules.waitMs(sk)) { taps.await() }
+            if (!isAlive(token)) return
+            if (early != null) {
+                reactTapHandler = null
+                setStage(token, StageState.React(ReactPhase.EARLY))
+                say(token, tr("react.early"), BannerStyle.BAD)
+                if (scoreBad(token)) return
+                delay(1000L)
+                continue
+            }
+
+            phase = ReactPhase.GO
+            goAt = SystemClock.elapsedRealtime()
+            say(token, tr("react.go"))
+            setStage(token, StageState.React(ReactPhase.GO))
+            startTimer(token, window) { if (!taps.isCompleted) taps.complete(-2L) }
+
+            val reactMs = try {
+                taps.await()
+            } catch (_: Throwable) {
+                return
+            } finally {
+                reactTapHandler = null
+                stopTimer()
+            }
+            if (!isAlive(token)) return
+            if (reactMs < 0) {
+                setStage(token, StageState.React(ReactPhase.SLOW))
+                say(token, tr("react.slow"), BannerStyle.BAD)
+                if (scoreBad(token)) return
+                delay(1000L)
+            } else {
+                scoreGood(token, ReactionRules.bonus(reactMs, window))
+                setStage(token, StageState.React(ReactPhase.HIT, reactMs = reactMs))
+                delay(700L)
+            }
+        }
+        if (isAlive(token)) finishRun(token)
+    }
 }

@@ -63,6 +63,7 @@ fun PlayScreen(
     onMemoryTileTap: (Int) -> Unit,
     onLightTileTap: (Int) -> Unit,
     onCatchItemTap: (Long) -> Unit,
+    onReactTap: () -> Unit,
     onTipNext: () -> Unit,
 ) {
     BackHandler(onBack = onQuit)
@@ -262,6 +263,8 @@ fun PlayScreen(
                     is StageState.Geo -> GeoStage(stage, lang, onOptionTap)
                     is StageState.Power -> PowerStage(stage, lang, onOptionTap)
                     is StageState.Word -> WordStage(stage, lang, onOptionTap)
+                    is StageState.Speed -> SpeedStage(stage, lang, onOptionTap)
+                    is StageState.React -> ReactStage(stage, lang, onReactTap)
                 }
             }
 

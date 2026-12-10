@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                                         onMemoryTileTap = vm::onMemoryTileTapped,
                                         onLightTileTap = vm::onLightTileTapped,
                                         onCatchItemTap = vm::onCatchItemTapped,
+                                        onReactTap = vm::onReactTapped,
                                         onTipNext = vm::onTipNextTapped,
                                     )
                                 }
