@@ -1,0 +1,8 @@
+{
+  "name": "Brain Arcade",
+  "description": "Quick brain-training arcade games for ages 8–15 with adaptive difficulty, English and Arabic support, and parent and teacher progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
