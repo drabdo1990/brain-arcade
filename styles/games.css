@@ -70,6 +70,10 @@
 .geo-cell.on{fill:var(--primary)}
 .geo-lbl{fill:var(--on-surface);font-size:14px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .geo-lbl-q{fill:var(--primary-2);font-size:15px;font-weight:900;text-anchor:middle;dominant-baseline:central}
+.pow-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--elev-2);margin-block:auto;text-align:center}
+.pow-prompt{margin:0;font-size:clamp(16px,4.4vw,21px);font-weight:800;line-height:1.35;color:var(--on-surface)}
+.pow-expr{font-size:clamp(28px,8vw,44px);font-weight:900;line-height:1.25;color:var(--on-surface);word-break:break-word}
+.pow-expr sup,.ob2 sup{font-size:.58em;line-height:0}
 
 /* short landscape viewports: keep every game board inside the screen */
-@media (max-height:480px){#stage{gap:var(--space-2);padding-block-end:0}.opts,.opts4{padding-block-end:0}.ob,.ob2{height:clamp(56px,13dvh,100px)}.cmp-box{min-height:76px;padding:var(--space-2)}.cmp-opt{height:auto;min-height:48px}.ratio-card{padding:var(--space-3);gap:var(--space-2)}.ratio-prompt{font-size:clamp(16px,4vw,20px)}.geo-card{padding:var(--space-2);gap:var(--space-1)}.geo-prompt{font-size:clamp(14px,3.6vw,17px)}.geo-svg{max-height:26dvh}#banner{min-height:28px;font-size:16px;margin-block-end:var(--space-1)}}
+@media (max-height:480px){#stage{gap:var(--space-2);padding-block-end:0}.opts,.opts4{padding-block-end:0}.ob,.ob2{height:clamp(56px,13dvh,100px)}.cmp-box{min-height:76px;padding:var(--space-2)}.cmp-opt{height:auto;min-height:48px}.ratio-card{padding:var(--space-3);gap:var(--space-2)}.ratio-prompt{font-size:clamp(16px,4vw,20px)}.geo-card{padding:var(--space-2);gap:var(--space-1)}.geo-prompt{font-size:clamp(14px,3.6vw,17px)}.geo-svg{max-height:26dvh}.pow-card{padding:var(--space-3);gap:var(--space-2)}.pow-prompt{font-size:clamp(14px,3.6vw,18px)}.pow-expr{font-size:clamp(22px,6vw,34px)}#banner{min-height:28px;font-size:16px;margin-block-end:var(--space-1)}}
