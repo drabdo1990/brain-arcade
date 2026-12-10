@@ -27,7 +27,7 @@ export function hud(){
 }
 export function setInfo(txt){R.info=txt;hud()}
 export function good(bonus=0){R.total++;R.good++;R.combo++;R.maxCombo=Math.max(R.maxCombo,R.combo);const p=(10+bonus)*mult();R.score+=p;adjust(.3);sfx('ok');hud();return p}
-export function bad(){R.total++;R.bad++;R.combo=0;adjust(-.6);R.lives--;sfx('no');vib();hud();if(R.lives<=0){finish();return true}return false}
+export function bad(deferFinish=false){R.total++;R.bad++;R.combo=0;adjust(-.6);R.lives--;sfx('no');vib();hud();if(R.lives<=0){if(!deferFinish)finish();return true}return false}
 export function soft(){R.total++;R.bad++;R.combo=0;adjust(-.3);sfx('soft');hud()}
 export function finish(){
   if(!R||!R.active)return;

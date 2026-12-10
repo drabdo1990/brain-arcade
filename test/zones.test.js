@@ -18,7 +18,7 @@ test('every game in GAMES belongs to a zone in ZONES',()=>{
   }
   assert.deepEqual(gamesIn('memory',GAMES).map(g=>g.id),['mem','mirror']);
   assert.deepEqual(gamesIn('focus',GAMES).map(g=>g.id),['clash','catch','odd']);
-  assert.deepEqual(gamesIn('logic',GAMES).map(g=>g.id),['pattern','math','lights']);
+  assert.deepEqual(gamesIn('logic',GAMES).map(g=>g.id),['pattern','math','lights','compare','ratio','geo','power']);
   assert.deepEqual(gamesIn('words',GAMES),[]);
   assert.deepEqual(gamesIn('speed',GAMES),[]);
 });
@@ -30,7 +30,7 @@ test('zoneStats counts total/played and floors the mean skill',()=>{
   };
   assert.deepEqual(zoneStats('memory',GAMES,save),{total:2,played:1,level:3});
   assert.deepEqual(zoneStats('focus',GAMES,save),{total:3,played:2,level:4});
-  assert.deepEqual(zoneStats('logic',GAMES,{skill:{},runs:{}}),{total:3,played:0,level:3});
+  assert.deepEqual(zoneStats('logic',GAMES,{skill:{},runs:{}}),{total:7,played:0,level:3});
 });
 
 test('zoneStats returns total 0, played 0, level null for empty zones',()=>{
