@@ -261,6 +261,7 @@ fun PlayScreen(
                     is StageState.Ratio -> RatioStage(stage, lang, onOptionTap)
                     is StageState.Geo -> GeoStage(stage, lang, onOptionTap)
                     is StageState.Power -> PowerStage(stage, lang, onOptionTap)
+                    is StageState.Word -> WordStage(stage, lang, onOptionTap)
                 }
             }
 

@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.example.core.AppLang
 import com.example.core.StageState
+import com.example.games.WordKind
 import com.example.ui.components.FeedbackMarkBadge
 import com.example.ui.theme.LocalBrainColors
 import com.example.ui.theme.mixWith
@@ -652,6 +653,115 @@ fun MathStage(
                 onOptionTap = onOptionTap,
             )
         }
+    }
+}
+
+/* ---------- Word Woods ---------- */
+@Composable
+fun WordStage(
+    state: StageState.Word,
+    lang: AppLang,
+    onOptionTap: (Int) -> Unit,
+) {
+    val colors = LocalBrainColors.current
+    val config = LocalConfiguration.current
+    val isCompactHeight = config.screenHeightDp < 480
+    val q = state.question
+    val promptSize = if (isCompactHeight) 34.sp else 44.sp
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            when (q.kind) {
+                WordKind.LETTER -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = q.emoji ?: "",
+                        fontSize = if (isCompactHeight) 40.sp else 56.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.height(if (isCompactHeight) 8.dp else 14.dp))
+                    if (q.tiles.isNotEmpty()) {
+                        val gap = if (isCompactHeight) 6.dp else 8.dp
+                        val rowWidth = minOf(config.screenWidthDp, 580) - 32
+                        val tileSize = min(
+                            if (isCompactHeight) 34.dp else 44.dp,
+                            ((rowWidth - gap.value * (q.tiles.size - 1)) / q.tiles.size)
+                                .coerceAtLeast(18f)
+                                .dp,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            for (tile in q.tiles) {
+                                val isGap = tile == "_"
+                                val shape = RoundedCornerShape(10.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .size(tileSize)
+                                        .clip(shape)
+                                        .background(if (isGap) colors.surface2 else colors.surface)
+                                        .border(
+                                            width = if (isGap) 2.dp else 1.dp,
+                                            color = if (isGap) colors.primary else colors.border,
+                                            shape = shape,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = tile,
+                                        fontSize = if (isCompactHeight) 18.sp else 24.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = if (isGap) colors.primary else colors.onSurface,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                WordKind.OPPOSITE -> Text(
+                    text = "${q.prompt ?: ""} ↔ ?",
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = promptSize,
+                        fontWeight = FontWeight.Black,
+                    ),
+                    color = colors.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+
+                WordKind.SYNONYM -> Text(
+                    text = "${q.prompt ?: ""} = ?",
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = promptSize,
+                        fontWeight = FontWeight.Black,
+                    ),
+                    color = colors.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+
+                WordKind.ODD_WORD -> Text(
+                    text = "🧺",
+                    fontSize = if (isCompactHeight) 44.sp else 60.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        OptionsGrid2x2(
+            options = q.options,
+            answerIndex = q.answerIndex,
+            selectedIndex = state.selectedIndex,
+            revealAnswer = state.revealAnswer,
+            tagPrefix = "word_opt",
+            onOptionTap = onOptionTap,
+        )
     }
 }
 

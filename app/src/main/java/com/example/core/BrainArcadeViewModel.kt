@@ -17,14 +17,19 @@ import com.example.games.MathGenerator
 import com.example.games.MathQuestion
 import com.example.games.MirrorGenerator
 import com.example.games.MirrorPuzzle
+import com.example.games.MissingLetterGenerator
 import com.example.games.OddGenerator
 import com.example.games.OddQuestion
+import com.example.games.OddWordGenerator
+import com.example.games.OppositeGenerator
 import com.example.games.PatternGenerator
 import com.example.games.PatternPuzzle
 import com.example.games.PowerGenerator
 import com.example.games.PowerQuestion
 import com.example.games.RatioGenerator
 import com.example.games.RatioQuestion
+import com.example.games.SynonymGenerator
+import com.example.games.WordQuestion
 import com.example.i18n.Strings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -160,6 +165,12 @@ sealed interface StageState {
 
     data class Power(
         val question: PowerQuestion,
+        val selectedIndex: Int? = null,
+        val revealAnswer: Boolean = false,
+    ) : StageState
+
+    data class Word(
+        val question: WordQuestion,
         val selectedIndex: Int? = null,
         val revealAnswer: Boolean = false,
     ) : StageState
@@ -366,6 +377,10 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
                 "ratio" -> runRatioGame(token)
                 "geo" -> runGeoGame(token)
                 "power" -> runPowerGame(token)
+                "letter" -> runLetterGame(token)
+                "opposite" -> runOppositeGame(token)
+                "oddword" -> runOddWordGame(token)
+                "synonym" -> runSynonymGame(token)
             }
         }
     }
@@ -1267,4 +1282,54 @@ class BrainArcadeViewModel(application: Application) : AndroidViewModel(applicat
         }
         if (isAlive(token)) finishRun(token)
     }
+
+    /* ---------- Word Woods: shared 15-round loop ---------- */
+    private suspend fun runWordGame(
+        token: Long,
+        gameId: String,
+        roundKey: String,
+        sayKey: String,
+        generate: (Double, AppLang) -> WordQuestion,
+    ) {
+        val maxRounds = 15
+        for (n in 1..maxRounds) {
+            if (!isAlive(token)) return
+            setInfo(token, tr(roundKey, mapOf("n" to n, "max" to maxRounds)))
+            val sk = currentSkill(gameId)
+            val q = generate(sk, lang())
+            say(token, tr(sayKey))
+            setStage(token, StageState.Word(q))
+            val timeMs = max(5000L, (12000 - sk * 500).toLong())
+            val keepGoing = askTimedOption(
+                token = token,
+                answerIndex = q.answerIndex,
+                timeMs = timeMs,
+                yesMsg = tr("msg.yes"),
+                slowMsg = tr("msg.timesUp"),
+                noMsg = tr("msg.notQuite"),
+                holdOkMs = 550L,
+                holdNoMs = 1000L,
+            ) { sel ->
+                setStage(token, StageState.Word(q, selectedIndex = sel, revealAnswer = true))
+            }
+            if (!keepGoing) return
+        }
+        if (isAlive(token)) finishRun(token)
+    }
+
+    /* ---------- Game 13: Missing Letter ---------- */
+    private suspend fun runLetterGame(token: Long) =
+        runWordGame(token, "letter", "letter.round", "letter.say", MissingLetterGenerator::generate)
+
+    /* ---------- Game 14: Opposite Pairs ---------- */
+    private suspend fun runOppositeGame(token: Long) =
+        runWordGame(token, "opposite", "opposite.round", "opposite.say", OppositeGenerator::generate)
+
+    /* ---------- Game 15: Odd Word Out ---------- */
+    private suspend fun runOddWordGame(token: Long) =
+        runWordGame(token, "oddword", "oddword.round", "oddword.say", OddWordGenerator::generate)
+
+    /* ---------- Game 16: Synonym Match ---------- */
+    private suspend fun runSynonymGame(token: Long) =
+        runWordGame(token, "synonym", "synonym.round", "synonym.say", SynonymGenerator::generate)
 }
