@@ -57,6 +57,10 @@ object GameRegistry {
         GameDef("ratio", "logic", "🥧", Color(0xFF14B8A6), "game.ratio.name", "game.ratio.trains", "game.ratio.how"),
         GameDef("geo", "logic", "📐", Color(0xFF6366F1), "game.geo.name", "game.geo.trains", "game.geo.how"),
         GameDef("power", "logic", "⚡", Color(0xFFF59E0B), "game.power.name", "game.power.trains", "game.power.how"),
+        GameDef("letter", "words", "🔤", Color(0xFF0EA5E9), "game.letter.name", "game.letter.trains", "game.letter.how"),
+        GameDef("opposite", "words", "↔️", Color(0xFFE11D48), "game.opposite.name", "game.opposite.trains", "game.opposite.how"),
+        GameDef("oddword", "words", "🧺", Color(0xFFA855F7), "game.oddword.name", "game.oddword.trains", "game.oddword.how"),
+        GameDef("synonym", "words", "🤝", Color(0xFF65A30D), "game.synonym.name", "game.synonym.trains", "game.synonym.how"),
     )
 
     fun zoneById(id: String): ZoneDef? = zones.find { it.id == id }

@@ -60,13 +60,17 @@ class GatGeneratorsTest {
     }
 
     @Test
-    fun registry_containsAll12GamesAnd7LogicGames() {
-        assertEquals(12, GameRegistry.games.size)
+    fun registry_containsAll16GamesAnd7LogicGames() {
+        assertEquals(16, GameRegistry.games.size)
         assertEquals(
             listOf("pattern", "math", "lights", "compare", "ratio", "geo", "power"),
             GameRegistry.gamesIn("logic").map { it.id },
         )
         assertEquals(7, GameRegistry.zoneStats("logic", emptySave()).total)
+        assertEquals(
+            listOf("letter", "opposite", "oddword", "synonym"),
+            GameRegistry.gamesIn("words").map { it.id },
+        )
 
         for (game in GameRegistry.games) {
             assertTrue("Missing EN nameKey ${game.nameKey}", Strings.en.containsKey(game.nameKey))

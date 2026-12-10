@@ -283,6 +283,30 @@ object Strings {
         "power.tip.mulMod" to "Multiply remainders: ({ra} × {rb}) mod {m} = {prod} mod {m} = {ans}",
         "power.tip.sqId" to "Identity a² + 2ab + b² = (a + b)²: ({a} + {b})² = {s}² = {ans}",
 
+        "game.letter.name" to "Missing Letter",
+        "game.letter.trains" to "Spelling & word recognition",
+        "game.letter.how" to "One letter is missing from the word under the emoji. Pick the letter that makes it whole. The gap moves around, and the choices start to look alike!",
+        "letter.round" to "Round {n}/{max}",
+        "letter.say" to "🔤 Which letter is missing?",
+
+        "game.opposite.name" to "Opposite Pairs",
+        "game.opposite.trains" to "Vocabulary & word meaning",
+        "game.opposite.how" to "Read the word and pick the one with the <b>opposite meaning</b>. Later rounds mix in look-alike words to trick you!",
+        "opposite.round" to "Round {n}/{max}",
+        "opposite.say" to "↔️ Which word means the opposite?",
+
+        "game.oddword.name" to "Odd Word Out",
+        "game.oddword.trains" to "Word categories & reasoning",
+        "game.oddword.how" to "Three words share a group and <b>one does not</b>. Tap the word that is out of place. Later rounds use groups that are easy to mix up!",
+        "oddword.round" to "Round {n}/{max}",
+        "oddword.say" to "🧺 Which word does not belong?",
+
+        "game.synonym.name" to "Synonym Match",
+        "game.synonym.trains" to "Vocabulary & word meaning",
+        "game.synonym.how" to "Read the word and pick the one with the <b>same meaning</b>. Watch out: later rounds slip in words with the opposite meaning!",
+        "synonym.round" to "Round {n}/{max}",
+        "synonym.say" to "🤝 Which word means the same?",
+
         "zone.memory.name" to "Memory Isle",
         "zone.memory.blurb" to "Patterns, echoes & spatial flips",
         "zone.focus.name" to "Focus Forest",
@@ -578,6 +602,30 @@ object Strings {
         "power.tip.modPow" to "اختصر الأساس على \u2066{m}\u2069: باقي \u2066{b}\u2069 هو \u2066{r}\u2069، إذن باقي \u2066{r}^{e}\u2069 على \u2066{m}\u2069 هو \u2066{ans}\u2069",
         "power.tip.mulMod" to "اضرب البواقي على \u2066{m}\u2069: \u2066{ra} × {rb} = {prod}\u2069، وباقي قسمته على \u2066{m}\u2069 هو \u2066{ans}\u2069",
         "power.tip.sqId" to "المتطابقة \u2066a² + 2ab + b² = (a + b)²\u2069: \u2066({a} + {b})² = {s}² = {ans}\u2069",
+
+        "game.letter.name" to "الحرف الناقص",
+        "game.letter.trains" to "التهجئة والتعرف على الكلمات",
+        "game.letter.how" to "ينقص حرف واحد من الكلمة تحت الرمز التعبيري. اختر الحرف الذي يكملها. يتغيّر موضع الحرف الناقص، وتصبح الخيارات متشابهة أكثر في الجولات المتقدمة!",
+        "letter.round" to "الجولة {n}/{max}",
+        "letter.say" to "🔤 أي حرف ينقص الكلمة؟",
+
+        "game.opposite.name" to "الكلمة وعكسها",
+        "game.opposite.trains" to "المفردات ومعاني الكلمات",
+        "game.opposite.how" to "اقرأ الكلمة ثم اختر الكلمة التي تحمل <b>المعنى المعاكس</b>. في الجولات المتقدمة تظهر كلمات متشابهة لتشوش عليك!",
+        "opposite.round" to "الجولة {n}/{max}",
+        "opposite.say" to "↔️ أي كلمة تعني العكس؟",
+
+        "game.oddword.name" to "الكلمة الدخيلة",
+        "game.oddword.trains" to "تصنيف الكلمات والتفكير",
+        "game.oddword.how" to "ثلاث كلمات تنتمي إلى المجموعة نفسها و<b>واحدة لا تنتمي</b> إليها. اضغط الكلمة الدخيلة. في الجولات المتقدمة تتشابه المجموعات ويصعب التمييز بينها!",
+        "oddword.round" to "الجولة {n}/{max}",
+        "oddword.say" to "🧺 أي كلمة لا تنتمي إلى المجموعة؟",
+
+        "game.synonym.name" to "الكلمة ومرادفها",
+        "game.synonym.trains" to "المفردات ومعاني الكلمات",
+        "game.synonym.how" to "اقرأ الكلمة ثم اختر الكلمة التي تحمل <b>المعنى نفسه</b>. انتبه: تظهر في الجولات المتقدمة كلمات بمعنى معاكس!",
+        "synonym.round" to "الجولة {n}/{max}",
+        "synonym.say" to "🤝 أي كلمة تعني الشيء نفسه؟",
 
         "zone.memory.name" to "جزيرة الذاكرة",
         "zone.memory.blurb" to "أنماط وصدى وتفكير مكاني",
