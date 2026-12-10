@@ -60,8 +60,8 @@ class GatGeneratorsTest {
     }
 
     @Test
-    fun registry_containsAll16GamesAnd7LogicGames() {
-        assertEquals(16, GameRegistry.games.size)
+    fun registry_containsAll20GamesAnd7LogicGames() {
+        assertEquals(20, GameRegistry.games.size)
         assertEquals(
             listOf("pattern", "math", "lights", "compare", "ratio", "geo", "power"),
             GameRegistry.gamesIn("logic").map { it.id },
@@ -70,6 +70,10 @@ class GatGeneratorsTest {
         assertEquals(
             listOf("letter", "opposite", "oddword", "synonym"),
             GameRegistry.gamesIn("words").map { it.id },
+        )
+        assertEquals(
+            listOf("arrows", "flash", "match", "react"),
+            GameRegistry.gamesIn("speed").map { it.id },
         )
 
         for (game in GameRegistry.games) {
