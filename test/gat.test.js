@@ -8,9 +8,18 @@ import {genRatio} from '../src/games/ratio/generator.js';
 import {genGeo} from '../src/games/geo/generator.js';
 import {genPower} from '../src/games/power/generator.js';
 import {t,setLang,getLang} from '../src/i18n/index.js';
+import en from '../src/i18n/en.js';
+import ar from '../src/i18n/ar.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const levels=[1,2,3,3.5,4,5,6,7,8,9,10,11,12,13,14];
+
+function assertKey(name,lang,kind,key,vars){
+  assert.ok(Object.hasOwn(en,key),`${name} missing en ${kind}: ${key}`);
+  assert.ok(Object.hasOwn(ar,key),`${name} missing ar ${kind}: ${key}`);
+  const s=t(key,vars);
+  assert.ok(s&&!/\{\w+\}/.test(s),`${name} ${lang} ${kind} ${key}: ${s}`);
+}
 
 test('all 4 GAT generators emit complete EN and AR i18n keys with no unresolved placeholders',()=>{
   const prev=getLang();
@@ -18,26 +27,13 @@ test('all 4 GAT generators emit complete EN and AR i18n keys with no unresolved 
     for(const lang of ['en','ar']){
       setLang(lang);
       for(const sk of levels){
-        for(let i=0;i<200;i++){
+        for(let i=0;i<300;i++){
           for(const [name,q] of [['compare',genCompare(sk)],['ratio',genRatio(sk)],['geo',genGeo(sk)],['power',genPower(sk)]]){
-            if(q.promptKey){
-              const s=t(q.promptKey,q.promptVars);
-              assert.ok(s&&!/\{\w+\}/.test(s),`${name} ${lang} prompt ${q.promptKey}: ${s}`);
-            }
-            if(q.givenKey){
-              const s=t(q.givenKey,q.givenVars);
-              assert.ok(s&&!/\{\w+\}/.test(s),`${name} ${lang} given ${q.givenKey}: ${s}`);
-            }
-            if(q.aKey){
-              const s=t(q.aKey);
-              assert.ok(s&&!/\{\w+\}/.test(s),`${name} ${lang} aKey ${q.aKey}: ${s}`);
-            }
-            if(q.bKey){
-              const s=t(q.bKey);
-              assert.ok(s&&!/\{\w+\}/.test(s),`${name} ${lang} bKey ${q.bKey}: ${s}`);
-            }
-            const tip=t(q.tipKey,q.tipVars);
-            assert.ok(tip&&!/\{\w+\}/.test(tip),`${name} ${lang} tip ${q.tipKey}: ${tip}`);
+            if(q.promptKey)assertKey(name,lang,'prompt',q.promptKey,q.promptVars);
+            if(q.givenKey)assertKey(name,lang,'given',q.givenKey,q.givenVars);
+            if(q.aKey)assertKey(name,lang,'aKey',q.aKey);
+            if(q.bKey)assertKey(name,lang,'bKey',q.bKey);
+            assertKey(name,lang,'tip',q.tipKey,q.tipVars);
           }
         }
       }
