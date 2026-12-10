@@ -11,6 +11,10 @@ import {GEN,TYPES} from './games/pattern/generator.js';
 import {genMath} from './games/math/generator.js';
 import {mirrorPuzzle,rotN,mir,pkey} from './games/mirror/generator.js';
 import {lightsPuzzle,lightsToggle} from './games/lights/generator.js';
+import {genCompare} from './games/compare/generator.js';
+import {genRatio} from './games/ratio/generator.js';
+import {genGeo} from './games/geo/generator.js';
+import {genPower} from './games/power/generator.js';
 
 /* wiring */
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.znode');if(b)openZone(b.dataset.zone,b)});
@@ -41,4 +45,4 @@ onLangChange(()=>{
   if(R&&R.active)hud();
 });
 applyLang();renderChrome();applyTheme();route(false);
-window.__BA={GEN,TYPES,genMath,mirrorPuzzle,lightsPuzzle,lightsToggle,rotN,mir,pkey,get save(){return save},GAMES,ZONES,gamesIn,zoneStats,t,setLang,getLang};
+window.__BA={GEN,TYPES,genMath,genCompare,genRatio,genGeo,genPower,mirrorPuzzle,lightsPuzzle,lightsToggle,rotN,mir,pkey,get save(){return save},GAMES,ZONES,gamesIn,zoneStats,t,setLang,getLang};
