@@ -7,3 +7,7 @@ local.properties
 keystore.properties
 .env
 *.aab
+
+node_modules/
+test-results/
+playwright-report/

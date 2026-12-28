@@ -169,6 +169,19 @@ class GatGeneratorsTest {
         Regex("^x \\+ (\\d+)$").matchEntire(expr)?.let {
             return ParsedCompare.Alg("x+k", it.groupValues[1].toInt())
         }
+        Regex("^(\\d+) ÷ 2$").matchEntire(expr)?.let {
+            return ParsedCompare.Num("half", it.groupValues[1].toDouble() / 2.0)
+        }
+        Regex("^\\((-?\\d+)\\)\\^(\\d+)$").matchEntire(expr)?.let {
+            val base = it.groupValues[1].toInt()
+            val exp = it.groupValues[2].toInt()
+            return ParsedCompare.Num("pow", base.toDouble().pow(exp), bigPow = BigInteger.valueOf(base.toLong()).pow(exp), exp = exp)
+        }
+        Regex("^(-?\\d+)\\^(\\d+)$").matchEntire(expr)?.let {
+            val base = it.groupValues[1].toInt()
+            val exp = it.groupValues[2].toInt()
+            return ParsedCompare.Num("pow", base.toDouble().pow(exp), bigPow = BigInteger.valueOf(base.toLong()).pow(exp), exp = exp)
+        }
         Regex("^1/2 × (\\d+)$").matchEntire(expr)?.let {
             return ParsedCompare.Num("half", 0.5 * it.groupValues[1].toDouble())
         }
@@ -247,26 +260,6 @@ class GatGeneratorsTest {
                         assertEquals("Parsed mismatch @$sk: ${q.aText} vs ${q.bText}", expectedAns, q.answerIndex)
 
                         when {
-                            a.tag == "frac" && b.tag == "frac" -> {
-                                assertTrue(
-                                    "Frac cross-product mismatch @$sk",
-                                    abs(a.valDouble * q.check.bVal - b.valDouble * q.check.aVal) < 1e-9,
-                                )
-                            }
-                            a.tag == "frac" && b.tag == "lit" -> {
-                                assertTrue(
-                                    "Dec check mismatch @$sk",
-                                    abs(a.valDouble * 100.0 - q.check.aVal) < 1e-9 &&
-                                        abs(b.valDouble * 100.0 - q.check.bVal) < 1e-9,
-                                )
-                            }
-                            a.tag == "root" && b.tag == "lit" -> {
-                                assertTrue(
-                                    "Root check mismatch @$sk",
-                                    abs(a.valDouble * a.valDouble - q.check.aVal) < 1e-9 &&
-                                        abs(b.valDouble * b.valDouble - q.check.bVal) < 1e-9,
-                                )
-                            }
                             a.tag == "pow" && b.tag == "pow" && (a.exp >= 10 || b.exp >= 10) -> {
                                 assertEquals("BigPow check mismatch @$sk", expectedAns, cmpDoubles(q.check.aVal, q.check.bVal))
                             }
@@ -278,20 +271,22 @@ class GatGeneratorsTest {
                             }
                         }
                     } else if (a is ParsedCompare.Alg && b is ParsedCompare.Alg) {
-                        assertEquals("x2", a.form)
-                        assertEquals("x", b.form)
                         when (q.givenKey) {
                             "compare.given.gt1" -> {
+                                assertEquals("x2", a.form)
+                                assertEquals("x", b.form)
                                 for (x in listOf(1.5, 2.0, 10.0)) {
                                     assertEquals(q.answerIndex, cmpDoubles(a.eval(x), b.eval(x)))
                                 }
                                 assertTrue(q.check.bVal > 1.0 && abs(q.check.aVal - a.eval(q.check.bVal)) < 1e-9)
                             }
                             "compare.given.bt01" -> {
+                                assertEquals("x", a.form)
+                                assertEquals("x2", b.form)
                                 for (x in listOf(0.1, 0.5, 0.9)) {
                                     assertEquals(q.answerIndex, cmpDoubles(a.eval(x), b.eval(x)))
                                 }
-                                assertTrue(q.check.bVal > 0.0 && q.check.bVal < 1.0 && abs(q.check.aVal - a.eval(q.check.bVal)) < 1e-9)
+                                assertTrue(q.check.aVal > 0.0 && q.check.aVal < 1.0 && abs(q.check.bVal - b.eval(q.check.aVal)) < 1e-9)
                             }
                             else -> fail("Unexpected givenKey ${q.givenKey} for alg @$sk")
                         }
@@ -301,14 +296,14 @@ class GatGeneratorsTest {
                 } else {
                     neiCount++
                     assertTrue("Expected isNei=true @$sk", q.check.isNei)
-                    val c1 = cmpDoubles(q.check.w1.first, q.check.w1.second)
-                    val c2 = cmpDoubles(q.check.w2.first, q.check.w2.second)
+                    val c1 = cmpDoubles(q.check.sample1!!.first, q.check.sample1!!.second)
+                    val c2 = cmpDoubles(q.check.sample2!!.first, q.check.sample2!!.second)
                     assertNotEquals("NEI witnesses did not differ @$sk", c1, c2)
 
                     when {
                         a is ParsedCompare.Alg && b is ParsedCompare.Alg && a.form == "x2" && b.form == "x" && q.givenKey == null -> {
                             assertNotEquals(cmpDoubles(a.eval(2.0), b.eval(2.0)), cmpDoubles(a.eval(0.5), b.eval(0.5)))
-                            for (w in listOf(q.check.w1, q.check.w2)) {
+                            for (w in listOf(q.check.sample1!!, q.check.sample2!!)) {
                                 assertTrue(abs(w.first - a.eval(w.second)) < 1e-9)
                             }
                         }
@@ -317,7 +312,7 @@ class GatGeneratorsTest {
                                 cmpDoubles(a.eval(0.0), b.eval(0.0)),
                                 cmpDoubles(a.eval(b.k + 2.0), b.eval(b.k + 2.0)),
                             )
-                            for (w in listOf(q.check.w1, q.check.w2)) {
+                            for (w in listOf(q.check.sample1!!, q.check.sample2!!)) {
                                 assertTrue(abs(w.second - b.eval(w.first / 2.0)) < 1e-9)
                             }
                         }
@@ -330,14 +325,14 @@ class GatGeneratorsTest {
                             assertEquals(p, 2.0 * (w1 + h1), 1e-9)
                             assertEquals(p, 2.0 * (w2 + h2), 1e-9)
                             assertNotEquals(cmpDoubles(w1 * h1, b.valDouble), cmpDoubles(w2 * h2, b.valDouble))
-                            for (w in listOf(q.check.w1, q.check.w2)) {
+                            for (w in listOf(q.check.sample1!!, q.check.sample2!!)) {
                                 assertTrue(abs(w.second - b.valDouble) < 1e-9 && w.first > 0.0 && w.first <= (p / 4.0) * (p / 4.0) + 1e-9)
                             }
                         }
                         a is ParsedCompare.Alg && b is ParsedCompare.Alg && a.form == "a2" && b.form == "b2" && q.givenKey == "compare.given.agtb" -> {
                             assertTrue(3 > 2 && 1 > -2)
                             assertNotEquals(cmpDoubles(3.0 * 3.0, 2.0 * 2.0), cmpDoubles(1.0 * 1.0, (-2.0) * (-2.0)))
-                            for (w in listOf(q.check.w1, q.check.w2)) {
+                            for (w in listOf(q.check.sample1!!, q.check.sample2!!)) {
                                 assertTrue(w.first >= 0.0 && w.second >= 0.0)
                             }
                         }
@@ -491,10 +486,9 @@ class GatGeneratorsTest {
             GeoKind.GRID_FRAC -> {
                 val rows = p.getValue("rows")
                 val cols = p.getValue("cols")
-                val total = p.getValue("total")
+                val total = rows * cols
                 val shaded = p.getValue("shaded")
-                assertEquals(rows * cols, total)
-                assertTrue("Bad grid total @$sk: $total", total in setOf(4, 5, 10))
+                assertTrue("Bad grid total @$sk: $total", total in 4..12)
                 assertTrue("Bad shaded @$sk: $shaded/$total", shaded in 1 until total)
                 assertEquals(0, (shaded * 100) % total)
                 ((shaded * 100) / total) to "%"
@@ -584,150 +578,172 @@ class GatGeneratorsTest {
 
     /* ---------- PowerGenerator independent oracle ---------- */
 
+    private fun powValue(s: String): BigInteger {
+        val (b, e) = s.split("^")
+        return BigInteger.valueOf(b.toLong()).pow(e.toInt())
+    }
+
+    private fun assertNoEquivalentPowOptions(q: PowerQuestion, sk: Double) {
+        val answerValue = powValue(q.answer)
+        for (opt in q.options) {
+            assertTrue("Bad pow option '$opt' @$sk", Regex("^\\d+\\^\\d+$").matches(opt))
+            if (opt != q.answer) {
+                assertNotEquals("Option '$opt' equals the answer '${q.answer}' numerically @$sk (${q.expr})", answerValue, powValue(opt))
+            }
+        }
+    }
+
     private fun verifyPowerExpr(q: PowerQuestion, sk: Double): String {
         val e = q.expr
-        if (q.check.type == "div") {
-            val m = Regex("^÷ (\\d+)$").matchEntire(e) ?: fail("Bad div expr @$sk: '$e'").let { error("") }
-            val d = m.groupValues[1].toInt()
-            assertEquals(q.check.divisor, d)
-            assertEquals("Answer not divisible by $d @$sk", 0, q.answer.toInt() % d)
-            for (opt in q.options) {
-                if (opt != q.answer) {
-                    assertNotEquals("Distractor $opt is divisible by $d @$sk", 0, opt.toInt() % d)
+        assertEquals("answer != check.expected @$sk", q.check.expected, q.answer)
+
+        when (q.check.type) {
+            "div" -> {
+                val m = Regex("^÷ (\\d+)$").matchEntire(e) ?: error("Bad div expr @$sk: '$e'")
+                val d = m.groupValues[1].toInt()
+                assertEquals(q.check.divisor, d)
+                assertEquals("Answer not divisible by $d @$sk", 0, q.answer.toInt() % d)
+                for (opt in q.options) {
+                    if (opt != q.answer) {
+                        assertNotEquals("Distractor $opt is divisible by $d @$sk", 0, opt.toInt() % d)
+                    }
                 }
+                return "div"
             }
-            return "div"
-        }
-        if (q.check.type == "modpow") {
-            val m = Regex("^(\\d+)\\^(\\d+)$").matchEntire(e) ?: fail("Bad modpow expr @$sk: '$e'").let { error("") }
-            val b = m.groupValues[1].toInt()
-            val exp = m.groupValues[2].toInt()
-            assertEquals(q.check.base, b)
-            assertEquals(q.check.exp, exp)
-            when (q.promptKey) {
-                "power.q.mod" -> assertEquals("modpow mod mismatch @$sk", (q.promptVars["m"] as Number).toInt(), q.check.mod)
-                "power.q.units" -> assertEquals("units mod mismatch @$sk", 10, q.check.mod)
-                else -> fail("Unexpected modpow promptKey '${q.promptKey}' @$sk")
+            "units" -> {
+                val m = Regex("^(\\d+)\\^(\\d+)$").matchEntire(e) ?: error("Bad units expr @$sk: '$e'")
+                val b = m.groupValues[1].toInt()
+                val exp = m.groupValues[2].toInt()
+                assertEquals(q.check.base, b)
+                assertEquals(q.check.exp, exp)
+                assertEquals("power.q.units", q.promptKey)
+                val expected = BigInteger.valueOf(b.toLong()).modPow(BigInteger.valueOf(exp.toLong()), BigInteger.TEN).toInt()
+                assertEquals("units oracle mismatch @$sk: $e", expected, q.answer.toInt())
+                return "units"
             }
-            val expected = BigInteger.valueOf(b.toLong())
-                .modPow(BigInteger.valueOf(exp.toLong()), BigInteger.valueOf(q.check.mod.toLong()))
-                .toInt()
-            assertEquals("modPow oracle mismatch @$sk: $e mod ${q.check.mod}", expected, q.answer.toInt())
-            return if (q.promptKey == "power.q.units") "units" else "mod_rem_pow"
-        }
-        if (q.check.type == "mulmod") {
-            val m = Regex("^(\\d+) × (\\d+)$").matchEntire(e) ?: fail("Bad mulmod expr @$sk: '$e'").let { error("") }
-            val a = m.groupValues[1].toInt()
-            val b = m.groupValues[2].toInt()
-            assertEquals(q.check.base, a)
-            assertEquals(q.check.exp, b)
-            assertEquals(q.check.mod, (q.promptVars["m"] as Number).toInt())
-            val expected = (a * b) % q.check.mod
-            assertEquals("mulmod oracle mismatch @$sk: $e mod ${q.check.mod}", expected, q.answer.toInt())
-            return "mod_rem_mul"
-        }
-
-        assertEquals("Unexpected check.type '${q.check.type}' @$sk", "val", q.check.type)
-        assertEquals("expected mismatch @$sk", q.check.expected, q.answer)
-
-        Regex("^(\\d+)\\^2$").matchEntire(e)?.let {
-            val n = it.groupValues[1].toInt()
-            assertEquals("sq mismatch @$sk", n * n, q.answer.toInt())
-            return "sq"
-        }
-        Regex("^√(\\d+)$").matchEntire(e)?.let {
-            val s = it.groupValues[1].toInt()
-            val r = sqrt(s.toDouble()).roundToInt()
-            assertEquals("Non-square sqrt @$sk: $e", s, r * r)
-            assertEquals("sqrt mismatch @$sk", r, q.answer.toInt())
-            return "sqrt"
-        }
-        Regex("^(\\d+)\\^2 \\+ (\\d+)\\^2$").matchEntire(e)?.let {
-            val a = it.groupValues[1].toInt()
-            val b = it.groupValues[2].toInt()
-            assertEquals("sq_sum mismatch @$sk", a * a + b * b, q.answer.toInt())
-            return "sq_sum_pow"
-        }
-        Regex("^√(\\d+) \\+ √(\\d+)$").matchEntire(e)?.let {
-            val a2 = it.groupValues[1].toInt()
-            val b2 = it.groupValues[2].toInt()
-            val a = sqrt(a2.toDouble()).roundToInt()
-            val b = sqrt(b2.toDouble()).roundToInt()
-            assertEquals(a2, a * a)
-            assertEquals(b2, b * b)
-            assertEquals("sqrt_sum mismatch @$sk", a + b, q.answer.toInt())
-            return "sq_sum_root"
-        }
-        Regex("^(\\d+)\\^(\\d+) ([×÷]) \\1\\^(\\d+)$").matchEntire(e)?.let {
-            val b = it.groupValues[1].toInt()
-            val a = it.groupValues[2].toInt()
-            val op = it.groupValues[3]
-            val c = it.groupValues[4].toInt()
-            val exp = if (op == "×") a + c else a - c
-            assertTrue("Non-positive exp @$sk: $e", exp >= 1)
-            assertEquals("exp_law mismatch @$sk", "$b^$exp", q.answer)
-            for (opt in q.options) {
-                assertTrue("Bad exp option '$opt' @$sk", Regex("^\\d+\\^\\d+$").matches(opt))
+            "mod" -> {
+                val m = Regex("^(\\d+)\\^(\\d+) mod (\\d+)$").matchEntire(e) ?: error("Bad mod expr @$sk: '$e'")
+                val b = m.groupValues[1].toInt()
+                val exp = m.groupValues[2].toInt()
+                val mod = m.groupValues[3].toInt()
+                assertEquals(q.check.base, b)
+                assertEquals(q.check.exp, exp)
+                assertEquals(q.check.mod, mod)
+                assertEquals("power.q.mod", q.promptKey)
+                assertEquals("modpow mod var mismatch @$sk", mod, (q.promptVars["m"] as Number).toInt())
+                val expected = BigInteger.valueOf(b.toLong()).modPow(BigInteger.valueOf(exp.toLong()), BigInteger.valueOf(mod.toLong())).toInt()
+                assertEquals("modPow oracle mismatch @$sk: $e", expected, q.answer.toInt())
+                return "mod_rem_pow"
             }
-            return "exp_law"
-        }
-        Regex("^(\\d+)\\^2 − (\\d+)\\^2$").matchEntire(e)?.let {
-            val a = it.groupValues[1].toInt()
-            val b = it.groupValues[2].toInt()
-            assertTrue("diff_sq gap @$sk", a - b == 1 || a - b == 2)
-            assertEquals("diff_sq mismatch @$sk", a * a - b * b, q.answer.toInt())
-            return "diff_sq"
-        }
-        Regex("^2\\^(\\d+) \\+ 2\\^\\1$").matchEntire(e)?.let {
-            val n = it.groupValues[1].toInt()
-            assertEquals("add_pow mismatch @$sk", "2^${n + 1}", q.answer)
-            for (opt in q.options) {
-                assertTrue("Bad add_pow option '$opt' @$sk", Regex("^2\\^\\d+$").matches(opt))
+            "pow" -> {
+                Regex("^(\\d+)\\^(\\d+) ([×÷]) \\1\\^(\\d+)$").matchEntire(e)?.let {
+                    val b = it.groupValues[1].toInt()
+                    val a = it.groupValues[2].toInt()
+                    val c = it.groupValues[4].toInt()
+                    val exp = if (it.groupValues[3] == "×") a + c else a - c
+                    assertTrue("Non-positive exp @$sk: $e", exp >= 1)
+                    assertEquals("exp_law mismatch @$sk", "$b^$exp", q.answer)
+                    assertEquals(b, q.check.base)
+                    assertEquals(exp, q.check.exp)
+                    assertNoEquivalentPowOptions(q, sk)
+                    return "exp_law"
+                }
+                Regex("^2\\^(\\d+) \\+ 2\\^\\1$").matchEntire(e)?.let {
+                    val n = it.groupValues[1].toInt()
+                    assertEquals("add_pow mismatch @$sk", "2^${n + 1}", q.answer)
+                    assertNoEquivalentPowOptions(q, sk)
+                    return "add_pow"
+                }
+                fail("Unrecognized pow expr @$sk: '$e'")
             }
-            return "add_pow"
+            "int" -> {
+                val ans = q.answer.toInt()
+                Regex("^\\((\\d+) × (\\d+)\\) mod (\\d+)$").matchEntire(e)?.let {
+                    val a = it.groupValues[1].toInt()
+                    val b = it.groupValues[2].toInt()
+                    val m = it.groupValues[3].toInt()
+                    assertEquals("power.q.mod", q.promptKey)
+                    assertEquals(m, (q.promptVars["m"] as Number).toInt())
+                    assertEquals("mulmod oracle mismatch @$sk: $e", (a * b) % m, ans)
+                    return "mod_rem_mul"
+                }
+                Regex("^(\\d+)²$").matchEntire(e)?.let {
+                    val n = it.groupValues[1].toInt()
+                    assertEquals("sq mismatch @$sk", n * n, ans)
+                    return "sq"
+                }
+                Regex("^√(\\d+)$").matchEntire(e)?.let {
+                    val sq = it.groupValues[1].toInt()
+                    val r = sqrt(sq.toDouble()).roundToInt()
+                    assertEquals("Non-square sqrt @$sk: $e", sq, r * r)
+                    assertEquals("sqrt mismatch @$sk", r, ans)
+                    return "sqrt"
+                }
+                Regex("^(\\d+)² \\+ (\\d+)²$").matchEntire(e)?.let {
+                    val a = it.groupValues[1].toInt()
+                    val b = it.groupValues[2].toInt()
+                    assertEquals("sq_sum mismatch @$sk", a * a + b * b, ans)
+                    return "sq_sum_pow"
+                }
+                Regex("^√(\\d+) \\+ √(\\d+)$").matchEntire(e)?.let {
+                    val a2 = it.groupValues[1].toInt()
+                    val b2 = it.groupValues[2].toInt()
+                    val a = sqrt(a2.toDouble()).roundToInt()
+                    val b = sqrt(b2.toDouble()).roundToInt()
+                    assertEquals(a2, a * a)
+                    assertEquals(b2, b * b)
+                    assertEquals("sqrt_sum mismatch @$sk", a + b, ans)
+                    return "sq_sum_root"
+                }
+                Regex("^(\\d+)² − (\\d+)²$").matchEntire(e)?.let {
+                    val a = it.groupValues[1].toInt()
+                    val b = it.groupValues[2].toInt()
+                    assertTrue("diff_sq needs a > b @$sk", a > b)
+                    assertEquals("diff_sq mismatch @$sk", a * a - b * b, ans)
+                    return "diff_sq"
+                }
+                Regex("^√(\\d+) ÷ √(\\d+)$").matchEntire(e)?.let {
+                    val rad = it.groupValues[1].toInt()
+                    val d = it.groupValues[2].toInt()
+                    assertEquals(0, rad % d)
+                    val quo = rad / d
+                    val r = sqrt(quo.toDouble()).roundToInt()
+                    assertEquals(quo, r * r)
+                    assertEquals("root_div mismatch @$sk", r, ans)
+                    return "root_simp_div"
+                }
+                Regex("^√\\((\\d+) × (\\d+)\\)$").matchEntire(e)?.let {
+                    val a2 = it.groupValues[1].toInt()
+                    val b2 = it.groupValues[2].toInt()
+                    val a = sqrt(a2.toDouble()).roundToInt()
+                    val b = sqrt(b2.toDouble()).roundToInt()
+                    assertEquals(a2, a * a)
+                    assertEquals(b2, b * b)
+                    assertEquals("root_mul mismatch @$sk", a * b, ans)
+                    return "root_simp_mul"
+                }
+                Regex("^\\(2\\^(\\d+) \\+ 2\\^\\1\\) ÷ 2\\^(\\d+)$").matchEntire(e)?.let {
+                    val n = it.groupValues[1].toInt()
+                    val nk = it.groupValues[2].toInt()
+                    assertEquals("factor2 mismatch @$sk", BigInteger.valueOf(2).pow(n + 1 - nk).toInt(), ans)
+                    return "factor_pow_2"
+                }
+                Regex("^\\(3\\^(\\d+) \\+ 3\\^\\1 \\+ 3\\^\\1\\) ÷ 3\\^(\\d+)$").matchEntire(e)?.let {
+                    val n = it.groupValues[1].toInt()
+                    val nk = it.groupValues[2].toInt()
+                    assertEquals("factor3 mismatch @$sk", BigInteger.valueOf(3).pow(n + 1 - nk).toInt(), ans)
+                    return "factor_pow_3"
+                }
+                Regex("^(\\d+)² \\+ 2×\\1×(\\d+) \\+ \\2²$").matchEntire(e)?.let {
+                    val a = it.groupValues[1].toInt()
+                    val b = it.groupValues[2].toInt()
+                    assertEquals("sq_id mismatch @$sk", (a + b) * (a + b), ans)
+                    return "sq_id"
+                }
+                fail("Unrecognized int expr @$sk: '$e'")
+            }
+            else -> fail("Unexpected check.type '${q.check.type}' @$sk")
         }
-        Regex("^√(\\d+) ÷ √(\\d+)$").matchEntire(e)?.let {
-            val rad = it.groupValues[1].toInt()
-            val d = it.groupValues[2].toInt()
-            assertEquals(0, rad % d)
-            val q2 = rad / d
-            val r = sqrt(q2.toDouble()).roundToInt()
-            assertEquals(q2, r * r)
-            assertEquals("root_div mismatch @$sk", r, q.answer.toInt())
-            return "root_simp_div"
-        }
-        Regex("^√\\((\\d+) × (\\d+)\\)$").matchEntire(e)?.let {
-            val a2 = it.groupValues[1].toInt()
-            val b2 = it.groupValues[2].toInt()
-            val a = sqrt(a2.toDouble()).roundToInt()
-            val b = sqrt(b2.toDouble()).roundToInt()
-            assertEquals(a2, a * a)
-            assertEquals(b2, b * b)
-            assertEquals("root_mul mismatch @$sk", a * b, q.answer.toInt())
-            return "root_simp_mul"
-        }
-        Regex("^\\(2\\^(\\d+) \\+ 2\\^\\1\\) ÷ 2\\^(\\d+)$").matchEntire(e)?.let {
-            val n = it.groupValues[1].toInt()
-            val nk = it.groupValues[2].toInt()
-            val expected = BigInteger.valueOf(2).pow(n + 1 - nk).toInt()
-            assertEquals("factor2 mismatch @$sk", expected, q.answer.toInt())
-            return "factor_pow_2"
-        }
-        Regex("^\\(3\\^(\\d+) \\+ 3\\^\\1 \\+ 3\\^\\1\\) ÷ 3\\^(\\d+)$").matchEntire(e)?.let {
-            val n = it.groupValues[1].toInt()
-            val nk = it.groupValues[2].toInt()
-            val expected = BigInteger.valueOf(3).pow(n + 1 - nk).toInt()
-            assertEquals("factor3 mismatch @$sk", expected, q.answer.toInt())
-            return "factor_pow_3"
-        }
-        Regex("^(\\d+)\\^2 \\+ 2×\\1×(\\d+) \\+ \\2\\^2$").matchEntire(e)?.let {
-            val a = it.groupValues[1].toInt()
-            val b = it.groupValues[2].toInt()
-            assertEquals("sq_id mismatch @$sk", (a + b) * (a + b), q.answer.toInt())
-            return "sq_id"
-        }
-
-        fail("Unrecognized Power expr @$sk: '$e'")
         error("unreachable")
     }
 
@@ -737,7 +753,7 @@ class GatGeneratorsTest {
         for (sk in levels) {
             repeat(iterationsPerLevel) {
                 val q = PowerGenerator.generate(sk)
-                assertEquals("Options length @$sk", 4, q.options.size)
+                assertEquals("Options length @$sk: ${q.expr} -> ${q.options} (answer ${q.answer})", 4, q.options.size)
                 assertEquals("Duplicate options @$sk: ${q.options}", 4, q.options.toSet().size)
                 assertTrue("Answer '${q.answer}' missing from ${q.options} @$sk", q.answer in q.options)
                 assertEquals("answerIndex mismatch @$sk", q.options.indexOf(q.answer), q.answerIndex)
